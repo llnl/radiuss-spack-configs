@@ -162,7 +162,13 @@ def _reset_environment(template: Path, destination: Path) -> None:
                 "refusing to replace a non-Spack environment: {}".format(destination)
             )
         shutil.rmtree(str(destination))
-    shutil.copytree(str(template.parent), str(destination))
+    # Local use of the template may leave concretization state beside it. Copy
+    # only the configuration so that every run concretizes from scratch.
+    shutil.copytree(
+        str(template.parent),
+        str(destination),
+        ignore=shutil.ignore_patterns("spack.lock", ".spack-env"),
+    )
 
 
 @contextmanager

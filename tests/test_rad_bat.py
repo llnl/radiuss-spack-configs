@@ -15,7 +15,7 @@ from rad_bat import cli, logs
 from rad_bat.config import load_project_config
 from rad_bat.errors import RadBatError
 from rad_bat.runner import expand_command, run_command, scheduler_pass_fds
-from rad_bat.workflows import _git_checkout, _project_spec, run_spack
+from rad_bat.workflows import _git_checkout, _project_spec, _reset_environment, run_spack
 
 
 SPACK_COMMIT = "2a4c87fd44bd303643c0b0e0d7ed6fe1d1a23937"
@@ -226,6 +226,21 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(
                 (checkout / "include.yaml").read_text(encoding="utf-8"), "isolated\n"
             )
+
+    def test_reset_environment_ignores_concretization_state(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            template = root / "template"
+            (template / ".spack-env").mkdir(parents=True)
+            (template / "spack.yaml").write_text("spack: {}\n", encoding="utf-8")
+            (template / "packages.yaml").write_text("packages: {}\n", encoding="utf-8")
+            (template / "spack.lock").write_text("{}\n", encoding="utf-8")
+            destination = root / "environment"
+            _reset_environment(template / "spack.yaml", destination)
+            self.assertTrue((destination / "spack.yaml").is_file())
+            self.assertTrue((destination / "packages.yaml").is_file())
+            self.assertFalse((destination / "spack.lock").exists())
+            self.assertFalse((destination / ".spack-env").exists())
 
     def test_host_config_mode_only_runs_project_command(self):
         with tempfile.TemporaryDirectory() as temporary:
