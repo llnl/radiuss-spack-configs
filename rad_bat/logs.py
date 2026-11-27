@@ -20,7 +20,7 @@ def _elapsed(seconds: int) -> str:
 
 
 def _timestamp(value: int) -> str:
-    return datetime.datetime.utcfromtimestamp(value).strftime("%Y-%m-%d %H:%M:%S UTC")
+    return datetime.datetime.fromtimestamp(value, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
 def command(arguments: List[str]) -> None:
