@@ -6,10 +6,12 @@
 # SPDX-License-Identifier: MIT
 ##############################################################################
 
-# Each group owns one complete compiler stack, unified independently.
+# Each group owns one complete compiler stack; roots concretize independently.
 spack:
   #[general--]
   repos:
+    ## Use for temporary testing purpose, comment out before merging to main branch:
+    #llnl_radiuss: ./spack_repo/llnl_radiuss/
     builtin:
       git: https://github.com/spack/spack-packages.git
       commit: b5e5419fa6113981f1a0aebc18165589a975102b
@@ -49,7 +51,9 @@ spack:
   - radiuss-projects: [caliper]
     when: env.get("LCSCHEDCLUSTER", "") not in ("dane", "matrix")
 
-  # Empty lists keep groups inactive outside their machine families.
+  # The project list above only selects Caliper's MPI variant, not active stacks.
+  # Spack has no group-level `when`: these lists gate the roots by machine.
+  # An inactive include alone would leave roots enabled without their stack.
   - dane: []
   - dane: [$radiuss-projects]
     when: env.get("LCSCHEDCLUSTER", "") == "dane"
