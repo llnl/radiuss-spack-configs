@@ -1,16 +1,35 @@
 // SPDX-License-Identifier: MIT
 digraph release_coordination {
   rankdir=TB;
-  agree [label="Agree on participants, versions, owners\nand completion date", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
-  prepare [label="Prepare one upstream recipe PR\nfuture behavior + older-release compatibility", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
-  validate [label="Validate candidate commits in parallel\nproject feature / release-staging branches", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
-  merge [label="Merge recipes upstream", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
-  pin [label="actual merged recipe revision", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#f7e4e4"];
-  converge [label="Use the same recipe revision\nbefore releases begin", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
-  publish [label="Publish source releases\nthen add final recipe metadata", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
-  close [label="Close the release round\nupdate development recipe revisions", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
-  agree -> prepare -> validate -> merge;
+
+  // Fill colors identify the repository; shapes retain their usual meaning.
+  agree [label="Agree on participants, versions, owners\nand completion date", shape=box, style="rounded,filled", fillcolor="#f1f5f9"];
+  prepare [label="Prepare one upstream recipe PR\nfuture behavior + older-release compatibility", shape=box, style="rounded,filled", fillcolor="#fff2cf"];
+  validate_project [label="Validate candidate commits\nproject feature / release-staging branches", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
+  validate_rsc [label="Validate candidate commits\nshared configurations and RSC CI", shape=box, style="rounded,filled", fillcolor="#eee8f5"];
+  merge [label="Merge recipes upstream", shape=box, style="rounded,filled", fillcolor="#fff2cf"];
+  pin [label="actual merged recipe revision", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#fff2cf"];
+  converge [label="Use the same recipe revision\nbefore releases begin", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
+  publish [label="Publish source releases", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
+  metadata [label="Add final recipe version metadata", shape=box, style="rounded,filled", fillcolor="#fff2cf"];
+  close [label="Close the release round\nupdate development recipe revisions", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
+
+  agree -> prepare;
+  prepare -> { validate_project; validate_rsc; };
+  { rank=same; validate_project; validate_rsc; }
+  { validate_project; validate_rsc; } -> merge;
   merge -> pin;
   pin -> converge [style=dotted, arrowhead=vee, color="#874e69", label="replace candidate pins"];
-  converge -> publish -> close;
+  converge -> publish -> metadata -> close;
+
+  legend [shape=plain, label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="4">
+      <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Action location</B></TD></TR>
+      <TR><TD BGCOLOR="#fff2cf" BORDER="1" WIDTH="22"> </TD><TD ALIGN="LEFT">spack-packages</TD></TR>
+      <TR><TD BGCOLOR="#e3edf7" BORDER="1"> </TD><TD ALIGN="LEFT">Project repositories</TD></TR>
+      <TR><TD BGCOLOR="#eee8f5" BORDER="1"> </TD><TD ALIGN="LEFT">radiuss-spack-configs</TD></TR>
+      <TR><TD BGCOLOR="#f1f5f9" BORDER="1"> </TD><TD ALIGN="LEFT">Cross-repository coordination</TD></TR>
+    </TABLE>
+  >];
+  close -> legend [style=invis];
 }

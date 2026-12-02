@@ -2,17 +2,18 @@
 digraph release_pins {
   rankdir=TB;
 
-  recipes [label="spack/spack-packages", shape=folder, fillcolor="#e3edf7", group=recipes];
+  // Use the same repository colors as the release-coordination overview.
+  recipes [label="spack/spack-packages", shape=folder, fillcolor="#fff2cf", group=recipes];
   project [label="RAJA", shape=folder, fillcolor="#e3edf7", group=project];
   { rank=same; recipes; project; }
 
-  merge [label="1. Merge tested recipe behavior", shape=box, style="rounded,filled", fillcolor="#e1f2e8", group=recipes];
-  r1 [label="recipe revision R1", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#f7e4e4", group=recipes];
-  adopt [label="2. Set spack_packages_commit = R1\nand test RAJA", shape=box, style="rounded,filled", fillcolor="#e1f2e8", group=project];
-  tag [label="3. Tag the tested RAJA source", shape=box, style="rounded,filled", fillcolor="#e1f2e8", group=project];
-  source [label="source commit S\nrelease still records R1", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#f7e4e4", group=project];
-  metadata [label="4. Add version(..., commit=S)\nand merge upstream", shape=box, style="rounded,filled", fillcolor="#e1f2e8", group=recipes];
-  r2 [label="later recipe revision R2\nrecords source commit S", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#f7e4e4", group=recipes];
+  merge [label="1. Merge tested recipe behavior", shape=box, style="rounded,filled", fillcolor="#fff2cf", group=recipes];
+  r1 [label="recipe revision R1", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#fff2cf", group=recipes];
+  adopt [label="2. Set spack_packages_commit = R1\nand test RAJA", shape=box, style="rounded,filled", fillcolor="#e3edf7", group=project];
+  tag [label="3. Tag the tested RAJA source", shape=box, style="rounded,filled", fillcolor="#e3edf7", group=project];
+  source [label="source commit S\nrelease still records R1", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#e3edf7", group=project];
+  metadata [label="4. Add version(..., commit=S)\nand merge upstream", shape=box, style="rounded,filled", fillcolor="#fff2cf", group=recipes];
+  r2 [label="later recipe revision R2\nrecords source commit S", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#fff2cf", group=recipes];
 
   recipes -> merge [style=invis];
   project -> adopt [style=invis];
@@ -26,4 +27,13 @@ digraph release_pins {
   { rank=same; metadata; source; }
   metadata -> source [style=invis, weight=100];
   r1 -> metadata [style=invis, weight=100];
+
+  legend [shape=plain, label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="4">
+      <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Repository</B></TD></TR>
+      <TR><TD BGCOLOR="#fff2cf" BORDER="1" WIDTH="22"> </TD><TD ALIGN="LEFT">spack-packages</TD></TR>
+      <TR><TD BGCOLOR="#e3edf7" BORDER="1"> </TD><TD ALIGN="LEFT">Project repository (RAJA)</TD></TR>
+    </TABLE>
+  >];
+  { r2; source; } -> legend [style=invis];
 }
