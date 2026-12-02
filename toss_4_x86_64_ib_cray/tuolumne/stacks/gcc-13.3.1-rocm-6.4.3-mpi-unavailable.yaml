@@ -1,0 +1,28 @@
+# Mixed-compiler HIP test: GCC owns C/C++, LLVM-AMDGPU owns HIP.
+# Reuse the standard stack's exact ROCm versions and installed compiler metadata.
+# No GCC-compatible Cray MPI external has been verified for this test stack.
+include:
+- rocm-6.4.3-gcc-13.3.1-cray-mpich-9.0.1.yaml
+
+packages:
+  c:
+    require::
+    - gcc@=13.3.1
+  cxx:
+    require::
+    - gcc@=13.3.1
+  hip-lang:
+    require:
+    - llvm-amdgpu@=6.4.3
+  hip:
+    # The installed SDK does not constrain consumers' C/C++ compiler.
+    externals::
+    - spec: hip@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocprim:
+    # Keep the inherited exact-version requirement, without fixing C/C++ to LLVM.
+    externals::
+    - spec: rocprim@6.4.3
+      prefix: /opt/rocm-6.4.3
+  cray-mpich:
+    externals:: []
