@@ -13,22 +13,26 @@ Prepare dependencies
 
 RAJA records its Spack and ``spack-packages`` revisions in
 ``.uberenv_config.json``, and its Uberenv and RADIUSS Spack Configs revisions
-as Git submodules. Start with these recorded versions. From the RAJA repository
-root, run the following in a compute allocation on your LC machine:
+as Git submodules. Start with these recorded versions. For a CPU build on Dane,
+run these commands from the RAJA repository root in a compute allocation:
 
 .. code-block:: bash
 
    git submodule update --init --recursive
-   python3 scripts/uberenv/uberenv.py --spec="%gcc" --prefix="${PWD}/uberenv_libs"
+   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
+   python3 scripts/uberenv/uberenv.py --spec="" --prefix="${PWD}/uberenv_libs"
 
-``--spec`` takes a Spack spec **without the project name**. Here ``%gcc``
-selects GCC. To reproduce a CI build, use the compiler version, variants, and
-dependency constraints from the CI job. For example, list the shared Dane
-specs in the RADIUSS Spack Configs submodule:
+``--spec`` takes a Spack spec **without the project name**. An empty spec
+retains package defaults while the stack selects compilers and MPI. Pass the
+empty string explicitly; omitting ``--spec`` makes Uberenv add a default
+compiler constraint.
+
+To reproduce a CI build, copy both ``RADIUSS_SPACK_STACK`` and ``SPEC`` from
+the job. List the shared Dane selections in the RADIUSS Spack Configs submodule:
 
 .. code-block:: bash
 
-   git -C scripts/radiuss-spack-configs grep SPEC gitlab/radiuss-jobs/dane.yml
+   git -C scripts/radiuss-spack-configs grep -E 'RADIUSS_SPACK_STACK|SPEC' -- gitlab/radiuss-jobs/dane.yml
 
 Replace ``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` with their values
 from the project's CI settings before using a shared spec. Use specs intended
@@ -92,25 +96,20 @@ Shared machine configuration
 Uberenv selects configuration files for the platform and machine, using LC's
 ``SYS_TYPE`` as part of its detection. Check the paths printed by Uberenv.
 
-RADIUSS Spack Configs provides ``spack.yaml``, ``config.yaml``, and
-``packages.yaml`` files for supported platforms and machines. On TOSS/Cray,
-select a complete compiler stack before running Uberenv, for example:
+On TOSS/Cray, select a complete stack available on the machine before running
+Uberenv. For a ROCm build on Corona:
 
 .. code-block:: bash
 
-   # Corona: ROCm C/C++, GCC Fortran/runtime, and the GCC MVAPICH2 external.
    export RADIUSS_SPACK_STACK=rocm-6.4.3-gcc-13.3.1-mvapich2-2.3.7.gcc_13
 
-The ``stacks/<name>.yaml`` file owns language/MPI requirements and compiler,
-runtime and accelerator externals. Names include exact compiler and MPI
-versions; CUDA builds select a stack ending in ``-cuda-<version>`` that exposes
-only that toolkit. The full available CUDA catalog remains in shared
-``packages.yaml``. Keep project variants and dependencies in
-``SPEC``; compiler selection comes from the stack. Shared CI jobs set this
-variable, while custom jobs must set it explicitly. Other platforms retain their
-existing compiler configuration. See
-:doc:`../maintainer_guide/index` for maintenance and :doc:`../reference/index`
-for file responsibilities.
+Keep project features and dependency constraints in ``SPEC``. Enable ``+rocm``
+or ``+cuda`` only when the package supports them, and select a corresponding
+GPU stack. Shared CI jobs set ``RADIUSS_SPACK_STACK``; custom jobs must set it
+explicitly. Other platforms retain their existing compiler configuration.
+
+:doc:`Stack configuration and maintenance <../maintainer_guide/index>`.
+:doc:`Configuration file responsibilities <../reference/index>`.
 
 .. _generate-config-file:
 

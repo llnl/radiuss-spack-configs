@@ -26,7 +26,8 @@ Joint release process
    ``spack-packages``, using future-version conditions where appropriate.
 #. Test candidate commits from project feature or release-staging branches.
    Validate development, intended release, and affected previous-release
-   behavior across participants.
+   behavior across participants. Validate the candidate recipe revision in
+   RADIUSS Spack Configs CI as well.
 #. Merge recipes upstream and update each project's ``spack_packages_commit``
    to the **actual merged revision** before releases begin.
 #. Add final ``version(...)`` entries with tags, commit hashes, or archive

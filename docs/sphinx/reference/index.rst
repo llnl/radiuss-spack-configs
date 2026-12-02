@@ -62,10 +62,10 @@ File responsibilities
    * - Platform/machine ``spack.yaml``
      - Environment settings and configuration includes
    * - Platform/machine ``packages.yaml``
-     - Generic externals, full CUDA catalog, CPU targets and provider safety requirements on TOSS/Cray;
-       existing compiler configuration on other platforms
+     - TOSS/Cray: generic externals, CUDA catalog, CPU targets and provider requirements.
+       Other platforms: compiler configuration.
    * - TOSS/Cray ``stacks/<name>.yaml``
-     - Complete language/MPI selection, compiler flags, runtimes, stack-specific externals
+     - Language/MPI selection, compiler flags, runtimes, stack-specific externals
        and GPU targets conditional on ``+rocm`` or ``+cuda``
    * - ``config.yaml`` and ``modules.yaml``
      - Spack storage/general settings and module generation settings
@@ -101,24 +101,18 @@ Essential precedence rules
   ``.uberenv_config.json`` does not configure these pipelines.
 * Consumer CI combines shared jobs with project settings. Inspect the final
   merged GitLab configuration when names collide; see :doc:`../developer_workflow/ci`.
-* Stack GPU targets use ``packages:all:require`` conditional on GPU support.
-  They do not enable ``+rocm`` or ``+cuda``. In Spack 1.2.2, a package-specific
-  ``require`` replaces these fallback requirements. RSC CI audits the concrete
-  GPU targets to catch missing enforcement when environment settings change.
 
 See the `Uberenv guide <https://uberenv.readthedocs.io/en/latest/>`_ for setup
 options and their mechanics. For release selection, use
 :doc:`../developer_workflow/releases`.
 
-Figure vocabulary
------------------
+.. _stack-gpu-target-precedence:
 
-Figures use the same shapes throughout: folders are Git repositories, a note
-labeled ``package.py`` is a recipe, tabbed documents are configuration inputs,
-small revision badges are pins, rounded boxes are actions, and parallelograms
-are generated outputs or storage artifacts.
+GPU target requirements
+~~~~~~~~~~~~~~~~~~~~~~~
 
-Solid arrows show execution or output flow. Dashed arrows with open heads show
-input or dependency relationships. Dotted arrows with V-shaped heads show
-adoption of a selected revision. Labels carry the meaning without relying on
-color.
+Stack GPU targets use ``packages:all:require`` conditional on ``+rocm`` or
+``+cuda``; they do not enable those features. In Spack 1.2.2, a package-specific
+``require`` replaces these fallback requirements. The :ref:`stack coherence
+audit <stack-coherence-audit>` detects missing or incorrect machine targets
+after concretization.

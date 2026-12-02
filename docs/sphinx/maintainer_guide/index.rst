@@ -7,8 +7,7 @@
 Maintain platforms and shared specifications
 ============================================
 
-This is the maintainer guide for RADIUSS Spack Configs. Project developers
-should start with :doc:`../developer_workflow/index`.
+:doc:`Project development workflow <../developer_workflow/index>`.
 
 Platform configuration
 ----------------------
@@ -36,13 +35,9 @@ supply generic externals and machine defaults.
      - ``spack python utilities/check-stack-coherence.py``
      - After fresh concretization, with the environment active
 
-RSC CI selects a stack per group and runs the audit automatically before
-pipeline generation. Its roots concretize independently. Project CI selects
-one stack for its environment and does not run this audit automatically.
-
-Read the task sections below when making a change. Naming conventions,
-compatibility exceptions and configuration caveats are collected under
-:ref:`implementation details <build-stack-details>`.
+RADIUSS Spack Configs CI (RSC CI) selects a stack per group and runs the audit
+before pipeline generation. Its roots concretize independently. Project CI
+selects one stack for its environment and does not run this audit automatically.
 
 .. contents:: Find a maintenance task
    :local:
@@ -138,7 +133,8 @@ validation. Adapt its external paths and versions to the local installation.
 Connect the stack to CI
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-For RSC CI, load the stack in its environment group's override:
+In ``.gitlab/spack/envs/shared-ci/spack.yaml``, add the stack group under
+``specs``:
 
 .. code-block:: yaml
 
@@ -149,9 +145,9 @@ For RSC CI, load the stack in its environment group's override:
        - path: $env/$LCSCHEDCLUSTER/stacks/gcc-13.3.1-mvapich2-2.3.7.gcc_13.yaml
          when: env.get("LCSCHEDCLUSTER", "") == "dane"
 
-The example uses the machine-gated ``dane`` definition in
-``.gitlab/spack/envs/shared-ci/spack.yaml``. Each root concretizes independently
-within its selected stack; roots may choose different dependency versions.
+Use the existing ``dane`` definition to keep the group's roots inactive on
+other machines. Each root concretizes independently within its selected stack;
+roots may choose different dependency versions.
 
 For shared project jobs, set ``RADIUSS_SPACK_STACK`` in
 ``gitlab/radiuss-jobs/<machine>.yml``. Review the corresponding feature and
@@ -174,15 +170,12 @@ From the RSC repository root, with the freshly concretized environment active:
 
    spack python utilities/check-stack-coherence.py
 
-RSC CI runs this audit automatically after concretization and before pipeline
-generation. It checks recorded language/MPI bindings, compiler pairing flags,
-runtime pins, CUDA toolkit selection and conditional GPU targets. An empty
-concrete environment or a mismatch fails the audit and stops generation.
+The :ref:`stack coherence audit <stack-coherence-audit>` checks the concrete
+selections and fails on mismatches. RSC CI runs it before pipeline generation.
 
 Validate every affected :doc:`environment <../ci_implementation/index>` and
-representative consumer builds. Project CI does not run this audit automatically.
-Build and runtime tests are still needed to establish binary compatibility;
-externals with absent compiler bindings are reported separately by the audit.
+representative consumer builds. Build and runtime tests are needed to establish
+binary compatibility, including for externals with unknown compiler provenance.
 Record the tested revisions and results when :doc:`publishing a baseline <baselines>`.
 
 .. _build-stack-details:
@@ -203,19 +196,18 @@ CUDA stacks append ``-cuda-<version>``. For example:
 
    clang-18.1.8-gcc-13.3.1-mvapich2-2.3.7.gcc_13-cuda-12.6.0
 
-Use the same full name for the file, machine symlinks and CI selection.
-``mvapich2-unavailable`` marks a stack without a verified MPI installation.
-Full names are the maintained interface; additional short or legacy aliases
-would require keeping multiple selectors synchronized.
+Use the full filename stem for machine symlinks and CI selection, without short
+aliases. ``mvapich2-unavailable`` marks a stack without a verified MPI
+installation.
 
 Provider selection and externals
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Use requirements on the ``c``, ``cxx``, ``fortran`` and ``mpi`` virtuals in each
-stack. Compiler definitions belong in stack files rather than a separate legacy
-``compilers.yaml``. The MPI requirement reaches dependency-only consumers;
-shared ``providers: mpi`` lists are preferences, so blanket ``^mpi-provider``
-requirements in ``all.require`` are unnecessary.
+stack, and record compiler executables in the stack's externals. The MPI
+requirement reaches dependency-only consumers. Shared ``providers: mpi`` lists
+are preferences; select MPI through its virtual rather than a blanket dependency
+constraint in ``all.require``.
 
 Recursive ``%%`` compiler preferences can supersede applicable variant defaults
 when generic externals have no matching compiler metadata. Stack-local virtual
@@ -238,10 +230,8 @@ with one external, an exact version requirement and ``buildable: false``.
 CPU stack files contain no CUDA catalog; ROCm stacks expose only their version
 and keep absent components non-buildable.
 
-GPU targets use ``all.require`` conditional on ``+rocm`` or ``+cuda``. In Spack
-1.2.2, a package-specific ``require`` can replace that fallback. Review such
-requirements when editing environments; the DAG audit detects missing or
-incorrect machine targets.
+Check :ref:`GPU target requirement precedence <stack-gpu-target-precedence>`
+when adding package-specific requirements, which can bypass stack targets.
 
 Machine conditions
 ^^^^^^^^^^^^^^^^^^
@@ -260,7 +250,6 @@ in RADIUSS Spack Configs. Shared recipes belong upstream in
 `spack/spack-packages <https://github.com/spack/spack-packages>`_. For testing
 inside a consuming project, use :ref:`local-recipe-overrides`.
 
-* :doc:`../ci_implementation/index` describes validation purposes, manual
-  environment selection, and storage lifetimes.
-* :doc:`track_spack_packages` describes automated recipe revision proposals.
-* :doc:`baselines` describes recording and publishing tested combinations.
+* :doc:`../ci_implementation/index`
+* :doc:`track_spack_packages`
+* :doc:`baselines`
