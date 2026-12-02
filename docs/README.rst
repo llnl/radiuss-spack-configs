@@ -69,6 +69,12 @@ adoption of a revision. Describe relationships in edge labels and supply both
 ``:caption:`` and ``:alt:`` on every ``graphviz`` directive. Keep diagrams
 readable at normal page width and inspect the HTML and PDF renderings.
 
+In the release figures, fill colors identify repositories instead of concepts:
+yellow (``#fff2cf``) for ``spack-packages``, blue (``#e3edf7``) for project
+repositories, and purple (``#eee8f5``) for ``radiuss-spack-configs``. Gray
+(``#f1f5f9``) marks cross-repository coordination. Include a color legend in
+each figure; shapes continue to identify actions, repositories and revisions.
+
 Editorial maintenance
 ---------------------
 
