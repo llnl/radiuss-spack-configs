@@ -12,8 +12,8 @@ source releases become available.
 
 .. graphviz:: /figures/release-coordination.dot
    :align: center
-   :caption: Prepare and validate recipes together before publishing source releases. Colors identify the repository where each action occurs; the legend is part of the figure.
-   :alt: Yellow marks spack-packages actions, blue project-repository actions, purple radiuss-spack-configs validation, and gray shared coordination. After agreeing on participants, prepare recipes and validate candidates in project branches and RSC CI in parallel. Merge upstream, adopt the merged revision, publish source releases, add final recipe metadata, and update development baselines.
+   :caption: Prepare and validate recipes together before publishing source releases.
+   :alt: Agree on participants, prepare recipes in spack-packages, and validate candidates in project branches and radiuss-spack-configs CI in parallel. Merge recipes upstream, adopt the merged revision in projects, publish source releases, add final recipe metadata upstream, and update project development baselines.
 
 .. _joint-release-process:
 
@@ -48,7 +48,7 @@ source identity in the upstream recipe afterward.
 .. graphviz:: /figures/release-pins.dot
    :align: center
    :caption: The RAJA release records recipe revision R1. Only the later recipe revision R2 can record RAJA's final source commit S; the published RAJA tag keeps R1.
-   :alt: Yellow marks spack-packages nodes and blue marks RAJA nodes, as shown in the legend. First merge recipe behavior as R1. Record R1 in RAJA's spack_packages_commit, test RAJA, and tag source commit S. Then add S to the upstream recipe's version metadata and merge as R2. R1, R2, and S are symbolic commit labels.
+   :alt: First merge recipe behavior in spack-packages as R1. Record R1 in RAJA's spack_packages_commit, test RAJA, and tag source commit S. Then add S to the upstream recipe's version metadata and merge as R2. R1, R2, and S are symbolic commit labels.
 
 .. _future-version-conditions:
 
