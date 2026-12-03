@@ -11,5 +11,5 @@ spack:
     - packages.yaml
   concretizer:
     reuse: false
-    unify: true
+    unify: false
   view: false
