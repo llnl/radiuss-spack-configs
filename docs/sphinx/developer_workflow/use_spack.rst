@@ -11,6 +11,9 @@
 Prepare dependencies
 ====================
 
+To reproduce a complete CI build and test run, use the
+:ref:`reproducer printed in the CI job log <consumer-ci-reproducer>`.
+
 RAJA records its Spack and ``spack-packages`` revisions in
 ``.uberenv_config.json``, and its Uberenv and RADIUSS Spack Configs revisions
 as Git submodules. Start with these recorded versions. For a CPU build on Dane,
@@ -19,16 +22,23 @@ run these commands from the RAJA repository root in a compute allocation:
 .. code-block:: bash
 
    git submodule update --init --recursive
+   export SPACK_DISABLE_LOCAL_CONFIG=1
    export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
    python3 scripts/uberenv/uberenv.py --spec="" --prefix="${PWD}/uberenv_libs"
+
+``SPACK_DISABLE_LOCAL_CONFIG`` excludes personal ``~/.spack`` and system
+``/etc/spack`` settings. Site configuration and the selected environment,
+including its stack, remain active.
 
 ``--spec`` takes a Spack spec **without the project name**. An empty spec
 retains package defaults while the stack selects compilers and MPI. Pass the
 empty string explicitly; omitting ``--spec`` makes Uberenv add a default
 compiler constraint.
 
-To reproduce a CI build, copy both ``RADIUSS_SPACK_STACK`` and ``SPEC`` from
-the job. List the shared Dane selections in the RADIUSS Spack Configs submodule:
+To prepare only a CI job's dependencies with Uberenv, copy
+``RADIUSS_SPACK_STACK`` and ``SPEC`` from its reproducer and pass ``SPEC`` to
+``--spec``. Shared Dane selections are also available in the RADIUSS Spack
+Configs submodule:
 
 .. code-block:: bash
 
