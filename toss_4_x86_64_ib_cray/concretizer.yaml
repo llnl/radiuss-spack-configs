@@ -1,3 +1,0 @@
-concretizer:
-  # Each selected stack supplies the language and MPI providers throughout its DAG.
-  compiler_mixing: false
