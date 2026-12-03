@@ -21,7 +21,10 @@ packages:
           c: /usr/tce/packages/intel/intel-2024.2.1/compiler/2024.2/bin/icx
           cxx: /usr/tce/packages/intel/intel-2024.2.1/compiler/2024.2/bin/icpx
           fortran: /usr/tce/packages/intel/intel-2024.2.1/compiler/2024.2/bin/ifx
-        flags: {}
+        flags:
+          cflags: --gcc-toolchain=/usr/tce/packages/gcc/gcc-10.3.1
+          cxxflags: --gcc-toolchain=/usr/tce/packages/gcc/gcc-10.3.1
+          fflags: -gcc-name=/usr/tce/packages/gcc/gcc-10.3.1/bin/gcc
         environment: {}
         extra_rpaths: []
   gcc:
@@ -48,3 +51,4 @@ packages:
     - mvapich2
   mvapich2:
     buildable: false
+    externals:: []
