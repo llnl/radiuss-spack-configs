@@ -56,12 +56,22 @@ whenever updating the RADIUSS Spack Configs submodule: a renamed or changed shar
 job may invalidate the override. Temporary ``allow_failure: true`` exceptions
 should have a tracked cause and a removal condition.
 
+.. _consumer-ci-reproducer:
+
 Reproduce a CI failure
 ----------------------
+
+Copy the block between ``### CI job ... reproducer`` and
+``### End of reproducer`` in the job log. It checks out the recorded project
+commit and submodules, exports the job variables, and invokes the project's
+:ref:`build/test script <write-ci-script>`. Run it on the named machine,
+adapting allocation options to the resources available to you.
+
+For dependency preparation alone, follow :doc:`use_spack` with the reproducer's
+stack and spec. See :doc:`how_to` for narrowing the failure to an Uberenv,
+CMake, or CTest command.
 
 When reporting a failure, include the project commit,
 ``git submodule status --recursive`` output, ``.uberenv_config.json``, machine,
 expanded ``SPEC``, and failing command. This information identifies the
-source, tools, and settings needed to reproduce the failure. In a compute allocation, run the
-:ref:`project build/test script <write-ci-script>` or the failing Uberenv, CMake,
-or CTest command. See :doc:`how_to` for narrowing the failure.
+source, tools, and settings needed to reproduce the failure.

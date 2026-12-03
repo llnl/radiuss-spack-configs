@@ -13,7 +13,7 @@ source releases become available.
 .. graphviz:: /figures/release-coordination.dot
    :align: center
    :caption: Prepare and validate recipes together before publishing source releases.
-   :alt: Agree on participants and owners, prepare recipes, and validate candidates in parallel. Merge upstream, adopt the actual merged revision, converge, publish source and final metadata, then close the round with a common development baseline.
+   :alt: Agree on participants, prepare recipes in spack-packages, and validate candidates in project branches and radiuss-spack-configs CI in parallel. Merge recipes upstream, adopt the merged revision in projects, publish source releases, add final recipe metadata upstream, and update project development baselines.
 
 .. _joint-release-process:
 
@@ -26,7 +26,8 @@ Joint release process
    ``spack-packages``, using future-version conditions where appropriate.
 #. Test candidate commits from project feature or release-staging branches.
    Validate development, intended release, and affected previous-release
-   behavior across participants.
+   behavior across participants. Validate the candidate recipe revision in
+   RADIUSS Spack Configs CI as well.
 #. Merge recipes upstream and update each project's ``spack_packages_commit``
    to the **actual merged revision** before releases begin.
 #. Add final ``version(...)`` entries with tags, commit hashes, or archive
@@ -48,7 +49,7 @@ source identity in the upstream recipe afterward.
 .. graphviz:: /figures/release-pins.dot
    :align: center
    :caption: The RAJA release records recipe revision R1. Only the later recipe revision R2 can record RAJA's final source commit S; the published RAJA tag keeps R1.
-   :alt: First merge recipe behavior as R1. Record R1 in RAJA's spack_packages_commit, test RAJA, and tag source commit S. Then add S to the upstream recipe's version metadata and merge as R2. R1, R2, and S are symbolic commit labels.
+   :alt: First merge recipe behavior in spack-packages as R1. Record R1 in RAJA's spack_packages_commit, test RAJA, and tag source commit S. Then add S to the upstream recipe's version metadata and merge as R2. R1, R2, and S are symbolic commit labels.
 
 .. _future-version-conditions:
 

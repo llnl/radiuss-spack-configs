@@ -62,12 +62,15 @@ File responsibilities
    * - Platform/machine ``spack.yaml``
      - Environment settings and configuration includes
    * - Platform/machine ``packages.yaml``
-     - Externals, compiler executables, package requirements, providers,
-       and named toolchains
+     - TOSS/Cray: generic externals, CUDA catalog, CPU targets and provider requirements.
+       Other platforms: compiler configuration.
+   * - TOSS/Cray ``stacks/<name>.yaml``
+     - Language/MPI selection, compiler flags, runtimes, stack-specific externals
+       and GPU targets conditional on ``+rocm`` or ``+cuda``
    * - ``config.yaml`` and ``modules.yaml``
      - Spack storage/general settings and module generation settings
    * - ``gitlab/radiuss-jobs/<machine>.yml``
-     - Shared consumer jobs and ``SPEC`` variable hooks
+     - Shared consumer jobs, ``RADIUSS_SPACK_STACK`` selection and ``SPEC`` variable hooks
    * - ``.gitlab/spack/envs/<environment>/spack.yaml``
      - Repository validation specs and ``spack.repos.builtin.commit`` recipe pin
    * - ``.gitlab/spack/envs/<environment>/pipeline.yml``
@@ -103,15 +106,13 @@ See the `Uberenv guide <https://uberenv.readthedocs.io/en/latest/>`_ for setup
 options and their mechanics. For release selection, use
 :doc:`../developer_workflow/releases`.
 
-Figure vocabulary
------------------
+.. _stack-gpu-target-precedence:
 
-Figures use the same shapes throughout: folders are Git repositories, a note
-labeled ``package.py`` is a recipe, tabbed documents are configuration inputs,
-small revision badges are pins, rounded boxes are actions, and parallelograms
-are generated outputs or storage artifacts.
+GPU target requirements
+~~~~~~~~~~~~~~~~~~~~~~~
 
-Solid arrows show execution or output flow. Dashed arrows with open heads show
-input or dependency relationships. Dotted arrows with V-shaped heads show
-adoption of a selected revision. Labels carry the meaning without relying on
-color.
+Stack GPU targets use ``packages:all:require`` conditional on ``+rocm`` or
+``+cuda``; they do not enable those features. In Spack 1.2.2, a package-specific
+``require`` replaces these fallback requirements. The :ref:`stack coherence
+audit <stack-coherence-audit>` detects missing or incorrect machine targets
+after concretization.
