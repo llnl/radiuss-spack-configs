@@ -60,15 +60,18 @@ File responsibilities
    * - ``spack_repo/llnl_radiuss/repo.yaml`` and adjacent ``packages/``
      - Local recipe testing in RADIUSS Spack Configs
    * - Platform/machine ``spack.yaml``
-     - Environment settings and configuration includes
-   * - Platform/machine ``packages.yaml``
-     - TOSS/Cray: generic externals, CUDA catalog, CPU targets and provider requirements.
+     - Entry points for root include templates on TOSS/Cray
+   * - Platform ``packages.yaml``
+     - TOSS/Cray: generic externals, CUDA catalog, broad CPU defaults and provider
+       preferences; ``packages::`` isolates this catalog from lower-priority settings.
        Other platforms: compiler configuration.
+   * - TOSS/Cray ``<platform>/<machine>/machine.yaml``
+     - Machine targets and installation overrides, merged above the platform catalog
    * - TOSS/Cray ``stacks/<name>.yaml``
-     - Language/MPI selection, compiler flags, runtimes, stack-specific externals
-       and GPU targets conditional on ``+rocm`` or ``+cuda``
+     - Language/MPI selection, compiler flags, runtimes and stack-specific externals
    * - ``config.yaml`` and ``modules.yaml``
-     - Spack storage/general settings and module generation settings
+     - Root ``config.yaml``: common TOSS/Cray storage, concretizer and view settings;
+       ``modules.yaml``: module generation settings
    * - ``gitlab/radiuss-jobs/<machine>.yml``
      - Shared consumer jobs, ``RADIUSS_SPACK_STACK`` selection and ``SPEC`` variable hooks
    * - ``.gitlab/spack/envs/<environment>/spack.yaml``
@@ -111,7 +114,7 @@ options and their mechanics. For release selection, use
 GPU target requirements
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Stack GPU targets use ``packages:all:require`` conditional on ``+rocm`` or
+Machine GPU targets use ``packages:all:require`` conditional on ``+rocm`` or
 ``+cuda``; they do not enable those features. In Spack 1.2.2, a package-specific
 ``require`` replaces these fallback requirements. The :ref:`stack coherence
 audit <stack-coherence-audit>` detects missing or incorrect machine targets

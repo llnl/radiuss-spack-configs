@@ -17,14 +17,9 @@ spack:
       commit: 4b6b842d494ab86ebef5304e6bfe766aa421a66b
   include:
   - $LCSCHEDCLUSTER/config.yaml
-  - $LCSCHEDCLUSTER/packages.yaml
+  - $LCSCHEDCLUSTER/machine.yaml
+  - $LCSCHEDCLUSTER/platform.yaml
   - ci.yaml
-  concretizer:
-    reuse: false
-    # Each root tests the stack independently, with its own dependency choices.
-    unify: false
-    compiler_mixing: false
-  view: false
   #[--general]
 
   #[config-override--]

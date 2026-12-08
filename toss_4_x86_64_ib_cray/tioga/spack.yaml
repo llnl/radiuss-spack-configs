@@ -1,12 +1,1 @@
-spack:
-  include:
-    - path: stacks/$RADIUSS_SPACK_STACK.yaml
-      when: env.get("RADIUSS_SPACK_STACK", "") != ""
-    - config.yaml
-    - packages.yaml
-  concretizer:
-    reuse: false
-    unify: false
-    # Each selected stack supplies the language and MPI providers throughout its DAG.
-    compiler_mixing: false
-  view: false
+../../machine-spack.yaml

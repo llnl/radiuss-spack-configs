@@ -1,0 +1,27 @@
+##############################################################################
+# Copyright (c) 2026, Lawrence Livermore National Security, LLC and
+# RADIUSS project contributors. See the COPYRIGHT file for details.
+#
+# SPDX-License-Identifier: (MIT)
+##############################################################################
+
+config:
+  install_tree:
+    root: $spack/..
+    padded_length: 128
+    projections:
+      all: "{compiler.name}-{compiler.version}/{name}-{version}-{hash}"
+  # Isolate the user cache per Spack instance to prevent collisions.
+  build_stage::
+    - $user_cache_path/stage
+  test_stage: $user_cache_path/test
+  misc_cache: $user_cache_path/misc
+  flags:
+    keep_werror: 'all'
+
+concretizer:
+  reuse: false
+  unify: false
+  # The selected stack supplies providers for every language and MPI consumer.
+  compiler_mixing: false
+view: false

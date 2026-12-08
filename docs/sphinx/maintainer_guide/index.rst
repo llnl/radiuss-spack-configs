@@ -15,8 +15,8 @@ Platform configuration
 **Choose one complete stack for each build, select package features in the root
 spec, and audit the concrete dependency tree.** Stack requirements select C,
 C++, Fortran and MPI providers throughout dependencies and build tools, even
-when the root does not use those languages or MPI. Shared platform settings
-supply generic externals and machine defaults.
+when the root does not use those languages or MPI. Platform settings supply
+generic externals; machine settings supply CPU and conditional GPU targets.
 
 .. list-table:: Essential actions on TOSS/Cray
    :header-rows: 1
@@ -55,12 +55,24 @@ On Dane, for example, set the stack before Uberenv creates the environment:
    export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
 
 The platform manifest loads the machine's ``stacks/<name>.yaml`` into the
-generated environment. It supplies providers and conditional GPU targets;
-the root spec enables the corresponding features.
+generated environment. Stack requirements select providers; machine settings
+supply conditional GPU targets, and the root spec enables the features.
 
-For other machines, choose a file from their ``stacks/`` directory. A missing
-name fails while loading the include. With no stack selected, the platform
-supplies only its generic settings.
+The configured TOSS 4 machines are Corona, Dane and Matrix on
+``toss_4_x86_64_ib``, and Tioga and Tuolumne on ``toss_4_x86_64_ib_cray``.
+Choose a file from the machine's ``stacks/`` directory. With
+``LCSCHEDCLUSTER`` unset or naming an unsupported machine, the platform
+manifest fails while loading the required machine configuration. A missing
+stack also fails when selected. Without a selected stack, a supported machine
+loads generic settings and targets; Spack may discover compilers on ``PATH``.
+This mode does not enforce stack coherence.
+
+For another LC machine, :ref:`add a validated machine stack <edit-build-stack>`
+or supply a custom environment through Uberenv's ``--spack-env-file`` option.
+A custom environment may include the platform ``packages.yaml`` and its own
+machine configuration, with an RSC stack whose installations match the machine.
+Compiler and MPI installations, runtime settings and GPU targets must match
+that machine.
 
 .. _edit-build-stack:
 
@@ -87,16 +99,15 @@ compiler, MPI and toolkit paths first, then maintain these settings together:
      - The installations available to this stack
    * - CUDA override, when used
      - One toolkit external and its exact version requirement
-   * - Conditional GPU targets
-     - Machine architecture requirements for consumers with ``+rocm`` or ``+cuda``
 
 Keeping these settings in one file makes each stack independently selectable.
 Compiler definitions can repeat: the same Clang version may pair with different
 GCC versions in different stacks.
 
 Use a shared stack file and machine symlinks when the definitions are identical;
-keep a machine-owned file when its paths, targets or providers differ. Follow
-the :ref:`stack naming convention <build-stack-names>` when adding a combination.
+keep a machine-owned file when its installation paths or providers differ.
+Put CPU and conditional GPU targets in ``<platform>/<machine>/machine.yaml``.
+Follow the :ref:`stack naming convention <build-stack-names>` when adding a combination.
 
 .. _edit-platform-settings:
 
@@ -111,19 +122,29 @@ Edit the narrowest configuration that applies to the change:
 
    * - File
      - Purpose
-   * - Platform/machine ``spack.yaml``
-     - Environment settings and includes
-   * - Platform/machine ``packages.yaml``
-     - Generic externals, installed CUDA catalog, CPU targets and shared provider settings
-   * - ``config.yaml``
-     - Storage and general Spack settings
+   * - Root ``spack.yaml`` and ``machine-spack.yaml``
+     - Include templates for platform and direct-machine entry points
+   * - Root ``config.yaml``
+     - Common storage, cache, concretizer and view settings
+   * - ``<platform>/packages.yaml``
+     - Generic externals, installed CUDA catalog, broad CPU defaults and provider preferences
+   * - ``<platform>/<machine>/machine.yaml``
+     - Machine CPU/GPU targets and installation differences from the platform catalog
    * - ``stacks/<name>.yaml``
-     - One complete compiler/MPI/GPU combination
+     - One compiler/MPI/toolkit combination
 
-Shared platform files serve multiple machines; machine files refine their
-settings. Inspect include paths and symlink targets before editing so the
-change reaches the intended consumers. See :doc:`../reference/index` for the
-full ownership and precedence reference.
+Includes apply in this order of precedence: stack, machine, platform.
+The platform catalog uses ``packages::`` to discard lower-priority package
+configuration. Machine settings use ``packages:`` to extend that catalog.
+For a machine-only installation difference, override only the relevant entry
+or list; for example, ``externals::`` replaces an inherited external list.
+See :doc:`../reference/index` for the full precedence reference.
+
+Platform and machine ``spack.yaml`` entries link to the root templates.
+Local ``config.yaml`` links provide the common settings; a machine's
+``platform.yaml`` links to its platform catalog. These local includes let
+Spack copy the settings when creating an environment elsewhere. Relative
+paths resolve from the entry-point directory.
 
 The ``darwin`` configuration is a local development starting point outside LC
 validation. Adapt its external paths and versions to the local installation.
@@ -231,7 +252,7 @@ CPU stack files contain no CUDA catalog; ROCm stacks expose only their version
 and keep absent components non-buildable.
 
 Check :ref:`GPU target requirement precedence <stack-gpu-target-precedence>`
-when adding package-specific requirements, which can bypass stack targets.
+when adding package-specific requirements, which can bypass machine targets.
 
 Machine conditions
 ^^^^^^^^^^^^^^^^^^

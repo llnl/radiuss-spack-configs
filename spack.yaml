@@ -1,0 +1,15 @@
+##############################################################################
+# Copyright (c) 2026, Lawrence Livermore National Security, LLC and
+# RADIUSS project contributors. See the COPYRIGHT file for details.
+#
+# SPDX-License-Identifier: (MIT)
+##############################################################################
+
+spack:
+  include:
+    - path: $LCSCHEDCLUSTER/stacks/$RADIUSS_SPACK_STACK.yaml
+      when: env.get("RADIUSS_SPACK_STACK", "") != ""
+    # A configured machine is required even when no stack is selected.
+    - ./$LCSCHEDCLUSTER/machine.yaml
+    - packages.yaml
+    - config.yaml

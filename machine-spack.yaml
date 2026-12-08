@@ -1,0 +1,14 @@
+##############################################################################
+# Copyright (c) 2026, Lawrence Livermore National Security, LLC and
+# RADIUSS project contributors. See the COPYRIGHT file for details.
+#
+# SPDX-License-Identifier: (MIT)
+##############################################################################
+
+spack:
+  include:
+    - path: stacks/$RADIUSS_SPACK_STACK.yaml
+      when: env.get("RADIUSS_SPACK_STACK", "") != ""
+    - machine.yaml
+    - platform.yaml
+    - config.yaml

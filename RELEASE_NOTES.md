@@ -3,6 +3,18 @@
   Recommended Spack version: v1.2.2
   Recommended spack-packages commit: 4b6b842d494ab86ebef5304e6bfe766aa421a66b
 
+  ## Configs Update
+  - Select complete TOSS/Cray compiler/MPI/toolkit stacks through `RADIUSS_SPACK_STACK`.
+    Compiler externals are no longer provided by generic platform catalogs.
+  - Compose isolated platform externals with machine-specific targets and overrides.
+    The supplied manifests require a configured `LCSCHEDCLUSTER`; manual environments
+    can include the catalogs and compatible stacks directly.
+  - Share common environment settings at the repository root and ROCm stack definitions
+    across Tioga and Tuolumne. Add the installed Tioga rocprofiler SDK 7.2.1 external.
+
+  ## Others
+  - Remove `utilities/add_rocm_version.py`; add ROCm versions through complete stack definitions.
+
 # v2026.07.0
 
   Recommended Spack version: v1.2.2

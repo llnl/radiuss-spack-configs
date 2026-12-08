@@ -1,4 +1,4 @@
-packages:
+packages::
   all:
     target: [zen2]
     # Stacks require their MPI provider/version through the mpi virtual.
