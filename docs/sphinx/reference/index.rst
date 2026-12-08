@@ -59,8 +59,9 @@ File responsibilities
        package directory names replace hyphens with underscores
    * - ``spack_repo/llnl_radiuss/repo.yaml`` and adjacent ``packages/``
      - Local recipe testing in RADIUSS Spack Configs
-   * - Platform/machine ``spack.yaml``
-     - Entry points for root include templates on TOSS/Cray
+   * - Platform ``spack.yaml``
+     - TOSS/Cray entry points linked to the root template;
+       ``LCSCHEDCLUSTER`` selects the machine
    * - Platform ``packages.yaml``
      - TOSS/Cray: generic externals, CUDA catalog, broad CPU defaults and provider
        preferences; ``packages::`` isolates this catalog from lower-priority settings.

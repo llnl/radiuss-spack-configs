@@ -67,6 +67,10 @@ stack also fails when selected. Without a selected stack, a supported machine
 loads generic settings and targets; Spack may discover compilers on ``PATH``.
 This mode does not enforce stack coherence.
 
+A selected stack is required for stable, compiler-coherent concretization.
+RSC CI and maintained TOSS/Cray project jobs select one; the Spack configuration
+does not itself reject an absent selection.
+
 For another LC machine, :ref:`add a validated machine stack <edit-build-stack>`
 or supply a custom environment through Uberenv's ``--spack-env-file`` option.
 A custom environment may include the platform ``packages.yaml`` and its own
@@ -122,8 +126,8 @@ Edit the narrowest configuration that applies to the change:
 
    * - File
      - Purpose
-   * - Root ``spack.yaml`` and ``machine-spack.yaml``
-     - Include templates for platform and direct-machine entry points
+   * - Root ``spack.yaml``
+     - Shared include template for the platform entry points
    * - Root ``config.yaml``
      - Common storage, cache, concretizer and view settings
    * - ``<platform>/packages.yaml``
@@ -140,11 +144,12 @@ For a machine-only installation difference, override only the relevant entry
 or list; for example, ``externals::`` replaces an inherited external list.
 See :doc:`../reference/index` for the full precedence reference.
 
-Platform and machine ``spack.yaml`` entries link to the root templates.
+Each TOSS/Cray platform has one ``spack.yaml`` entry linked to the root template.
+``LCSCHEDCLUSTER`` selects the machine configuration and stack directory.
 Local ``config.yaml`` links provide the common settings; a machine's
-``platform.yaml`` links to its platform catalog. These local includes let
-Spack copy the settings when creating an environment elsewhere. Relative
-paths resolve from the entry-point directory.
+``platform.yaml`` exposes its platform catalog to RSC CI. These local includes
+let Spack copy the settings when creating an environment elsewhere. Relative
+paths resolve from the platform entry-point directory.
 
 The ``darwin`` configuration is a local development starting point outside LC
 validation. Adapt its external paths and versions to the local installation.

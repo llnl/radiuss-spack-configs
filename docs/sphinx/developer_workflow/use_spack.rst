@@ -119,8 +119,12 @@ GPU stack. Shared CI jobs set ``RADIUSS_SPACK_STACK``; custom jobs must set it
 explicitly. Other platforms retain their existing compiler configuration.
 
 The supplied TOSS/Cray environments require ``LCSCHEDCLUSTER`` to name Corona,
-Dane or Matrix on TOSS, or Tioga or Tuolumne on Cray. An unset or unsupported
-machine fails while loading the environment. On supported machines, leaving
+Dane or Matrix on TOSS, or Tioga or Tuolumne on Cray. Each platform has one
+``spack.yaml``; the variable selects the machine settings and stack directory.
+An unset or unsupported machine fails while loading the environment.
+A selected stack is required for stable, compiler-coherent concretization.
+RSC CI and maintained project jobs select one, but the Spack configuration does
+not itself require this selection. On supported machines, leaving
 ``RADIUSS_SPACK_STACK`` unset loads generic settings and machine targets;
 Spack can discover compilers on ``PATH``, without enforcing stack coherence.
 Ask an RSC maintainer to
@@ -131,7 +135,7 @@ settings and, optionally, an RSC stack compatible with its installations:
 .. code-block:: bash
 
    python3 scripts/uberenv/uberenv.py \
-     --spack-env-file=/path/to/machine-spack.yaml \
+     --spack-env-file=/path/to/custom-spack.yaml \
      --spec="" --prefix="${PWD}/uberenv_libs"
 
 :doc:`Stack configuration and maintenance <../maintainer_guide/index>`.

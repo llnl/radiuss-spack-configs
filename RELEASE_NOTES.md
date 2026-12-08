@@ -9,6 +9,8 @@
   - Compose isolated platform externals with machine-specific targets and overrides.
     The supplied manifests require a configured `LCSCHEDCLUSTER`; manual environments
     can include the catalogs and compatible stacks directly.
+  - Use one environment entry point per TOSS/Cray platform, with `LCSCHEDCLUSTER`
+    selecting the machine; remove the machine-level `spack.yaml` entries.
   - Share common environment settings at the repository root and ROCm stack definitions
     across Tioga and Tuolumne. Add the installed Tioga rocprofiler SDK 7.2.1 external.
 
