@@ -8,5 +8,7 @@
 clang_18_1_8_gcc_13_cuda_12_6_0:
   variables:
     RADIUSS_SPACK_STACK: "clang-18.1.8-gcc-13.3.1-mvapich2-2.3.7.gcc_13-cuda-12.6.0"
+    # Projects select +cuda in their variants when supported; some packages lack it.
+    # The stack selects the toolkit and the machine supplies the CUDA target.
     SPEC: "${PROJECT_MATRIX_VARIANTS} ${PROJECT_MATRIX_DEPS}"
   extends: .job_on_matrix

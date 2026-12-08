@@ -4,8 +4,10 @@
 Requirements on language/MPI virtuals are checked against every recorded edge,
 including build dependencies. Externals without compiler edges have unknown
 provenance and are counted separately. This is a selection check, not an ABI test.
-Conditional GPU target requirements are checked on GPU-enabled packages that
+Conditional machine GPU targets are checked on built GPU-enabled packages that
 expose the corresponding variant, including packages with their own require.
+Prebuilt externals retain their recorded target metadata; their language/MPI
+bindings and the selected CUDA toolkit are still checked.
 """
 import shlex
 
@@ -61,15 +63,16 @@ def main():
                         gpu_targets[feature] = constraint
             bindings, target_checks, unknown = 0, 0, set()
             for node in traverse_nodes(roots):
-                for feature, target in (("rocm", "amdgpu_target"), ("cuda", "cuda_arch")):
-                    if not node.satisfies(Spec("+" + feature)) or target not in node.variants:
-                        continue
-                    target_checks += 1
-                    requirement = gpu_targets.get(feature)
-                    if requirement is None:
-                        errors.append(f"{group}: {node.name} needs a conditional {target} stack requirement")
-                    elif not node.satisfies(requirement):
-                        errors.append(f"{group}: {node.name} has {node.variants[target]}, expected {requirement}")
+                if not node.external:
+                    for feature, target in (("rocm", "amdgpu_target"), ("cuda", "cuda_arch")):
+                        if not node.satisfies(Spec("+" + feature)) or target not in node.variants:
+                            continue
+                        target_checks += 1
+                        requirement = gpu_targets.get(feature)
+                        if requirement is None:
+                            errors.append(f"{group}: {node.name} needs a conditional {target} machine requirement")
+                        elif not node.satisfies(requirement):
+                            errors.append(f"{group}: {node.name} has {node.variants[target]}, expected {requirement}")
                 if node.name == "cuda":
                     if selected_cuda is None:
                         errors.append(f"{group}: CUDA consumer requires a stack with one pinned toolkit")
