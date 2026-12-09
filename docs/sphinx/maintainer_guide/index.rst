@@ -7,8 +7,7 @@
 Maintain platforms and shared specifications
 ============================================
 
-This is the maintainer guide for RADIUSS Spack Configs. Project developers
-should start with :doc:`../developer_workflow/index`.
+:doc:`Project development workflow <../developer_workflow/index>`.
 
 Platform configuration
 ----------------------
@@ -16,8 +15,8 @@ Platform configuration
 **Choose one complete stack for each build, select package features in the root
 spec, and audit the concrete dependency tree.** Stack requirements select C,
 C++, Fortran and MPI providers throughout dependencies and build tools, even
-when the root does not use those languages or MPI. Shared platform settings
-supply generic externals and machine defaults.
+when the root does not use those languages or MPI. Platform settings supply
+generic externals; machine settings supply CPU and conditional GPU targets.
 
 .. list-table:: Essential actions on TOSS/Cray
    :header-rows: 1
@@ -36,13 +35,9 @@ supply generic externals and machine defaults.
      - ``spack python utilities/check-stack-coherence.py``
      - After fresh concretization, with the environment active
 
-RSC CI selects a stack per group and runs the audit automatically before
-pipeline generation. Its roots concretize independently. Project CI selects
-one stack for its environment and does not run this audit automatically.
-
-Read the task sections below when making a change. Naming conventions,
-compatibility exceptions and configuration caveats are collected under
-:ref:`implementation details <build-stack-details>`.
+RADIUSS Spack Configs CI (RSC CI) selects a stack per group and runs the audit
+before pipeline generation. Its roots concretize independently. Project CI
+selects one stack for its environment and does not run this audit automatically.
 
 .. contents:: Find a maintenance task
    :local:
@@ -60,12 +55,28 @@ On Dane, for example, set the stack before Uberenv creates the environment:
    export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
 
 The platform manifest loads the machine's ``stacks/<name>.yaml`` into the
-generated environment. It supplies providers and conditional GPU targets;
-the root spec enables the corresponding features.
+generated environment. Stack requirements select providers; machine settings
+supply conditional GPU targets, and the root spec enables the features.
 
-For other machines, choose a file from their ``stacks/`` directory. A missing
-name fails while loading the include. With no stack selected, the platform
-supplies only its generic settings.
+The configured TOSS 4 machines are Corona, Dane and Matrix on
+``toss_4_x86_64_ib``, and Tioga and Tuolumne on ``toss_4_x86_64_ib_cray``.
+Choose a file from the machine's ``stacks/`` directory. With
+``LCSCHEDCLUSTER`` unset or naming an unsupported machine, the platform
+manifest fails while loading the required machine configuration. A missing
+stack also fails when selected. Without a selected stack, a supported machine
+loads generic settings and targets; Spack may discover compilers on ``PATH``.
+This mode does not enforce stack coherence.
+
+A selected stack is required for stable, compiler-coherent concretization.
+RSC CI and maintained TOSS/Cray project jobs select one; the Spack configuration
+does not itself reject an absent selection.
+
+For another LC machine, :ref:`add a validated machine stack <edit-build-stack>`
+or supply a custom environment through Uberenv's ``--spack-env-file`` option.
+A custom environment may include the platform ``packages.yaml`` and its own
+machine configuration, with an RSC stack whose installations match the machine.
+Compiler and MPI installations, runtime settings and GPU targets must match
+that machine.
 
 .. _edit-build-stack:
 
@@ -92,16 +103,15 @@ compiler, MPI and toolkit paths first, then maintain these settings together:
      - The installations available to this stack
    * - CUDA override, when used
      - One toolkit external and its exact version requirement
-   * - Conditional GPU targets
-     - Machine architecture requirements for consumers with ``+rocm`` or ``+cuda``
 
 Keeping these settings in one file makes each stack independently selectable.
 Compiler definitions can repeat: the same Clang version may pair with different
 GCC versions in different stacks.
 
 Use a shared stack file and machine symlinks when the definitions are identical;
-keep a machine-owned file when its paths, targets or providers differ. Follow
-the :ref:`stack naming convention <build-stack-names>` when adding a combination.
+keep a machine-owned file when its installation paths or providers differ.
+Put CPU and conditional GPU targets in ``<platform>/<machine>/machine.yaml``.
+Follow the :ref:`stack naming convention <build-stack-names>` when adding a combination.
 
 .. _edit-platform-settings:
 
@@ -116,19 +126,30 @@ Edit the narrowest configuration that applies to the change:
 
    * - File
      - Purpose
-   * - Platform/machine ``spack.yaml``
-     - Environment settings and includes
-   * - Platform/machine ``packages.yaml``
-     - Generic externals, installed CUDA catalog, CPU targets and shared provider settings
-   * - ``config.yaml``
-     - Storage and general Spack settings
+   * - Root ``spack.yaml``
+     - Shared include template for the platform entry points
+   * - Root ``config.yaml``
+     - Common storage, cache, concretizer and view settings
+   * - ``<platform>/packages.yaml``
+     - Generic externals, installed CUDA catalog, broad CPU defaults and provider preferences
+   * - ``<platform>/<machine>/machine.yaml``
+     - Machine CPU/GPU targets and installation differences from the platform catalog
    * - ``stacks/<name>.yaml``
-     - One complete compiler/MPI/GPU combination
+     - One compiler/MPI/toolkit combination
 
-Shared platform files serve multiple machines; machine files refine their
-settings. Inspect include paths and symlink targets before editing so the
-change reaches the intended consumers. See :doc:`../reference/index` for the
-full ownership and precedence reference.
+Includes apply in this order of precedence: stack, machine, platform.
+The platform catalog uses ``packages::`` to discard lower-priority package
+configuration. Machine settings use ``packages:`` to extend that catalog.
+For a machine-only installation difference, override only the relevant entry
+or list; for example, ``externals::`` replaces an inherited external list.
+See :doc:`../reference/index` for the full precedence reference.
+
+Each TOSS/Cray platform has one ``spack.yaml`` entry linked to the root template.
+``LCSCHEDCLUSTER`` selects the machine configuration and stack directory.
+Local ``config.yaml`` links provide the common settings; a machine's
+``platform.yaml`` exposes its platform catalog to RSC CI. These local includes
+let Spack copy the settings when creating an environment elsewhere. Relative
+paths resolve from the platform entry-point directory.
 
 The ``darwin`` configuration is a local development starting point outside LC
 validation. Adapt its external paths and versions to the local installation.
@@ -138,7 +159,8 @@ validation. Adapt its external paths and versions to the local installation.
 Connect the stack to CI
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-For RSC CI, load the stack in its environment group's override:
+In ``.gitlab/spack/envs/shared-ci/spack.yaml``, add the stack group under
+``specs``:
 
 .. code-block:: yaml
 
@@ -149,9 +171,9 @@ For RSC CI, load the stack in its environment group's override:
        - path: $env/$LCSCHEDCLUSTER/stacks/gcc-13.3.1-mvapich2-2.3.7.gcc_13.yaml
          when: env.get("LCSCHEDCLUSTER", "") == "dane"
 
-The example uses the machine-gated ``dane`` definition in
-``.gitlab/spack/envs/shared-ci/spack.yaml``. Each root concretizes independently
-within its selected stack; roots may choose different dependency versions.
+Use the existing ``dane`` definition to keep the group's roots inactive on
+other machines. Each root concretizes independently within its selected stack;
+roots may choose different dependency versions.
 
 For shared project jobs, set ``RADIUSS_SPACK_STACK`` in
 ``gitlab/radiuss-jobs/<machine>.yml``. Review the corresponding feature and
@@ -174,15 +196,12 @@ From the RSC repository root, with the freshly concretized environment active:
 
    spack python utilities/check-stack-coherence.py
 
-RSC CI runs this audit automatically after concretization and before pipeline
-generation. It checks recorded language/MPI bindings, compiler pairing flags,
-runtime pins, CUDA toolkit selection and conditional GPU targets. An empty
-concrete environment or a mismatch fails the audit and stops generation.
+The :ref:`stack coherence audit <stack-coherence-audit>` checks the concrete
+selections and fails on mismatches. RSC CI runs it before pipeline generation.
 
 Validate every affected :doc:`environment <../ci_implementation/index>` and
-representative consumer builds. Project CI does not run this audit automatically.
-Build and runtime tests are still needed to establish binary compatibility;
-externals with absent compiler bindings are reported separately by the audit.
+representative consumer builds. Build and runtime tests are needed to establish
+binary compatibility, including for externals with unknown compiler provenance.
 Record the tested revisions and results when :doc:`publishing a baseline <baselines>`.
 
 .. _build-stack-details:
@@ -203,19 +222,18 @@ CUDA stacks append ``-cuda-<version>``. For example:
 
    clang-18.1.8-gcc-13.3.1-mvapich2-2.3.7.gcc_13-cuda-12.6.0
 
-Use the same full name for the file, machine symlinks and CI selection.
-``mvapich2-unavailable`` marks a stack without a verified MPI installation.
-Full names are the maintained interface; additional short or legacy aliases
-would require keeping multiple selectors synchronized.
+Use the full filename stem for machine symlinks and CI selection, without short
+aliases. ``mvapich2-unavailable`` marks a stack without a verified MPI
+installation.
 
 Provider selection and externals
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Use requirements on the ``c``, ``cxx``, ``fortran`` and ``mpi`` virtuals in each
-stack. Compiler definitions belong in stack files rather than a separate legacy
-``compilers.yaml``. The MPI requirement reaches dependency-only consumers;
-shared ``providers: mpi`` lists are preferences, so blanket ``^mpi-provider``
-requirements in ``all.require`` are unnecessary.
+stack, and record compiler executables in the stack's externals. The MPI
+requirement reaches dependency-only consumers. Shared ``providers: mpi`` lists
+are preferences; select MPI through its virtual rather than a blanket dependency
+constraint in ``all.require``.
 
 Recursive ``%%`` compiler preferences can supersede applicable variant defaults
 when generic externals have no matching compiler metadata. Stack-local virtual
@@ -238,10 +256,8 @@ with one external, an exact version requirement and ``buildable: false``.
 CPU stack files contain no CUDA catalog; ROCm stacks expose only their version
 and keep absent components non-buildable.
 
-GPU targets use ``all.require`` conditional on ``+rocm`` or ``+cuda``. In Spack
-1.2.2, a package-specific ``require`` can replace that fallback. Review such
-requirements when editing environments; the DAG audit detects missing or
-incorrect machine targets.
+Check :ref:`GPU target requirement precedence <stack-gpu-target-precedence>`
+when adding package-specific requirements, which can bypass machine targets.
 
 Machine conditions
 ^^^^^^^^^^^^^^^^^^
@@ -260,7 +276,6 @@ in RADIUSS Spack Configs. Shared recipes belong upstream in
 `spack/spack-packages <https://github.com/spack/spack-packages>`_. For testing
 inside a consuming project, use :ref:`local-recipe-overrides`.
 
-* :doc:`../ci_implementation/index` describes validation purposes, manual
-  environment selection, and storage lifetimes.
-* :doc:`track_spack_packages` describes automated recipe revision proposals.
-* :doc:`baselines` describes recording and publishing tested combinations.
+* :doc:`../ci_implementation/index`
+* :doc:`track_spack_packages`
+* :doc:`baselines`

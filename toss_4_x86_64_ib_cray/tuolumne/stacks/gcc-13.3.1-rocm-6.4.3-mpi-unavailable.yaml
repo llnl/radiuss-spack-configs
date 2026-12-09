@@ -4,12 +4,6 @@
 # No GCC-compatible Cray MPI external has been verified for this test stack.
 
 packages:
-  all:
-    # GPU support is selected by roots; the stack supplies its hardware target.
-    # Package-specific require can bypass this fallback; CI audits the DAG.
-    require:
-    - spec: amdgpu_target=gfx942
-      when: '+rocm'
   c:
     require::
     - gcc@=13.3.1

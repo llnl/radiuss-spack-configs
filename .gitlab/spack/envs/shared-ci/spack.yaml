@@ -17,14 +17,9 @@ spack:
       commit: 59a57a7981ce70b7d6277945cdab2ac9e593031c
   include:
   - $LCSCHEDCLUSTER/config.yaml
-  - $LCSCHEDCLUSTER/packages.yaml
+  - $LCSCHEDCLUSTER/machine.yaml
+  - $LCSCHEDCLUSTER/platform.yaml
   - ci.yaml
-  concretizer:
-    reuse: false
-    # Each root tests the stack independently, with its own dependency choices.
-    unify: false
-    compiler_mixing: false
-  view: false
   #[--general]
 
   #[config-override--]
@@ -44,14 +39,10 @@ spack:
 
   #[definitions--]
   definitions:
-  - radiuss-projects: [camp, umpire, raja, raja-perf, chai, care]
-  # MPI is requested on the Caliper root; it is not propagated as a variant.
-  - radiuss-projects: ['caliper +mpi']
-    when: env.get("LCSCHEDCLUSTER", "") in ("dane", "matrix")
-  - radiuss-projects: [caliper]
-    when: env.get("LCSCHEDCLUSTER", "") not in ("dane", "matrix")
+  # Caliper's default +mpi is a preference the solver may drop; require it on roots.
+  # This variant is not propagated to other packages in the group.
+  - radiuss-projects: [camp, umpire, raja, raja-perf, chai, care, 'caliper +mpi']
 
-  # The project list above only selects Caliper's MPI variant, not active stacks.
   # Spack has no group-level `when`: these lists gate the roots by machine.
   # An inactive include alone would leave roots enabled without their stack.
   - dane: []

@@ -44,3 +44,4 @@ packages:
     - mvapich2
   mvapich2:
     buildable: false
+    externals:: []
