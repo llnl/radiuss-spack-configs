@@ -16,7 +16,8 @@ Platform configuration
 spec, and audit the concrete dependency tree.** Stack requirements select C,
 C++, Fortran and MPI providers throughout dependencies and build tools, even
 when the root does not use those languages or MPI. Platform settings supply
-generic externals; machine settings supply CPU and conditional GPU targets.
+generic externals; machines supply conditional GPU targets, and machines or
+stacks supply CPU targets.
 
 .. list-table:: Essential actions on TOSS/Cray
    :header-rows: 1
@@ -109,8 +110,16 @@ Compiler definitions can repeat: the same Clang version may pair with different
 GCC versions in different stacks.
 
 Use a shared stack file and machine symlinks when the definitions are identical;
-keep a machine-owned file when its installation paths or providers differ.
-Put CPU and conditional GPU targets in ``<platform>/<machine>/machine.yaml``.
+keep a machine-owned file when its installation paths, providers or CPU target
+differ.
+Put conditional GPU targets and CPU targets common to all stacks in
+``<platform>/<machine>/machine.yaml``.
+
+Dane's stack files contain the compiler definitions and require a CPU target:
+``cascadelake`` for GCC 10, ``sapphirerapids`` for the other stacks.
+Use a simple ``target=...`` requirement: Spack 1.2.2 does not use conditional
+target requirements to complete external specs
+(`Spack issue #53453 <https://github.com/spack/spack/issues/53453>`_).
 Follow the :ref:`stack naming convention <build-stack-names>` when adding a combination.
 
 .. _edit-platform-settings:
@@ -133,9 +142,9 @@ Edit the narrowest configuration that applies to the change:
    * - ``<platform>/packages.yaml``
      - Generic externals, installed CUDA catalog, broad CPU defaults and provider preferences
    * - ``<platform>/<machine>/machine.yaml``
-     - Machine CPU/GPU targets and installation differences from the platform catalog
+     - Targets common to the machine's stacks and installation differences from the platform catalog
    * - ``stacks/<name>.yaml``
-     - One compiler/MPI/toolkit combination
+     - One compiler/MPI/toolkit combination and any stack-specific CPU target
 
 Includes apply in this order of precedence: stack, machine, platform.
 The platform catalog uses ``packages::`` to discard lower-priority package
