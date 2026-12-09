@@ -8,12 +8,8 @@
 packages:
   all:
     require:
-    # GCC 10 supports Cascade Lake; Sapphire Rapids requires GCC 11 or newer.
-    - spec: target=cascadelake
-      when: '%c=gcc@10'
-    - one_of:
-      - target=sapphirerapids
-      - 'target=cascadelake %c=gcc@10'
+    # Direct GCC 10 stacks select machine-gcc10.yaml instead.
+    - target=sapphirerapids
     # Package-specific requirements can bypass this fallback; RSC CI audits it.
     - spec: cuda_arch=90
       when: '+cuda'

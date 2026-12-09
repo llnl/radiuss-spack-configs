@@ -10,6 +10,11 @@ spack:
     - path: $LCSCHEDCLUSTER/stacks/$RADIUSS_SPACK_STACK.yaml
       when: env.get("RADIUSS_SPACK_STACK", "") != ""
     # A configured machine is required even when no stack is selected.
-    - ./$LCSCHEDCLUSTER/machine.yaml
+    # Select GCC 10's CPU target before concretization, without requiring
+    # compiler bindings on generic prebuilt externals.
+    - path: ./$LCSCHEDCLUSTER/machine-gcc10.yaml
+      when: env.get("LCSCHEDCLUSTER", "") == "dane" and env.get("RADIUSS_SPACK_STACK", "").startswith("gcc-10.")
+    - path: ./$LCSCHEDCLUSTER/machine.yaml
+      when: not (env.get("LCSCHEDCLUSTER", "") == "dane" and env.get("RADIUSS_SPACK_STACK", "").startswith("gcc-10."))
     - packages.yaml
     - config.yaml
