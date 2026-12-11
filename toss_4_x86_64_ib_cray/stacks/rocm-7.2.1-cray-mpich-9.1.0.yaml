@@ -18,6 +18,7 @@ packages:
         compilers:
           c: /opt/rocm-7.2.1/llvm/bin/amdclang
           cxx: /opt/rocm-7.2.1/llvm/bin/amdclang++
+          hip: /opt/rocm-7.2.1/llvm/bin/amdclang++
           fortran: /opt/rocm-7.2.1/llvm/bin/amdflang
         flags: {}
         environment: {}

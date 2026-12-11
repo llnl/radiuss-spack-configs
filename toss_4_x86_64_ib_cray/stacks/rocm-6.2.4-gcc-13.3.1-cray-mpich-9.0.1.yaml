@@ -19,6 +19,7 @@ packages:
         compilers:
           c: /opt/rocm-6.2.4/llvm/bin/amdclang
           cxx: /opt/rocm-6.2.4/llvm/bin/amdclang++
+          hip: /opt/rocm-6.2.4/llvm/bin/amdclang++
         flags: {}
         environment: {}
         extra_rpaths: [/opt/rocm-6.2.4/lib, /opt/rocm-6.2.4/llvm/lib, /opt/cray/pe/mpich/9.0.1/gtl/lib]

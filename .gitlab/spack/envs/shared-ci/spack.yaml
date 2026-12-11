@@ -14,7 +14,7 @@ spack:
     #llnl_radiuss: ./spack_repo/llnl_radiuss/
     builtin:
       git: https://github.com/spack/spack-packages.git
-      commit: b5e5419fa6113981f1a0aebc18165589a975102b
+      commit: cf7de5367d78b32b1b27b5c6a1983a8f94d7f72d
   include:
   - $LCSCHEDCLUSTER/config.yaml
   - $LCSCHEDCLUSTER/machine.yaml
@@ -25,7 +25,7 @@ spack:
   #[config-override--]
   config:
     install_tree:
-      root: /usr/workspace/radiuss/install/bradiuss-spack-install-dbv8
+      root: /usr/workspace/radiuss/install/bradiuss-spack-install-dbv9
       padded_length: 128
       projections:
         all: '{architecture}/{compiler.name}-{compiler.version}/{name}-{version}-{hash}'
