@@ -7,7 +7,7 @@ digraph components {
   recipes [label="spack/spack-packages\nupstream recipes", shape=folder, fillcolor="#e3edf7"];
   recipe [label="package.py\nversions and build behavior", shape=note, fillcolor="#fff2cf"];
   configs [label="RADIUSS Spack Configs\nmachines and shared specs", shape=folder, fillcolor="#e3edf7"];
-  machine [label="packages.yaml / spack.yaml\nselected machine configuration", shape=tab, fillcolor="#eee8f5"];
+  machine [label="packages.yaml / machine.yaml\nplatform and machine settings", shape=tab, fillcolor="#eee8f5"];
   uberenv [label="Uberenv\nprepare dependencies", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
   host [label="Generated host configuration\n.cmake", shape=parallelogram, fillcolor="#dcf2f4"];
   project -> settings [style=dashed, arrowhead=empty, label="owns"];

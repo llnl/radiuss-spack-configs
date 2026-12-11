@@ -77,6 +77,25 @@ and artifacts as well as its YAML. The current generation script still copies
 some configuration inputs from ``shared-ci``; do not assume a new environment
 is fully independent simply because it has a new directory.
 
+.. _stack-coherence-audit:
+
+Stack coherence audit
+---------------------
+
+Each machine's generation job runs ``utilities/check-stack-coherence.py``
+after fresh concretization and before ``spack ci generate``. It validates
+language/MPI bindings, compiler pairing flags, runtime pins, the selected CUDA
+toolkit and conditional GPU targets of built packages in each active group.
+An empty concrete environment or a mismatch stops generation before build jobs
+are created.
+Results appear in the generation job log.
+
+Externals without recorded language/MPI bindings are reported separately;
+the audit does not establish their compiler provenance or binary compatibility.
+Prebuilt externals keep their GPU target metadata, which may be ``auto``;
+their recorded language/MPI bindings and the CUDA toolkit version remain checked.
+Consuming project CI does not invoke this audit automatically.
+
 Storage lifetimes and reuse
 ---------------------------
 

@@ -11,24 +11,38 @@
 Prepare dependencies
 ====================
 
+To reproduce a complete CI build and test run, use the
+:ref:`reproducer printed in the CI job log <consumer-ci-reproducer>`.
+
 RAJA records its Spack and ``spack-packages`` revisions in
 ``.uberenv_config.json``, and its Uberenv and RADIUSS Spack Configs revisions
-as Git submodules. Start with these recorded versions. From the RAJA repository
-root, run the following in a compute allocation on your LC machine:
+as Git submodules. Start with these recorded versions. For a CPU build on Dane,
+run these commands from the RAJA repository root in a compute allocation:
 
 .. code-block:: bash
 
    git submodule update --init --recursive
-   python3 scripts/uberenv/uberenv.py --spec="%gcc" --prefix="${PWD}/uberenv_libs"
+   export SPACK_DISABLE_LOCAL_CONFIG=1
+   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
+   python3 scripts/uberenv/uberenv.py --spec="" --prefix="${PWD}/uberenv_libs"
 
-``--spec`` takes a Spack spec **without the project name**. Here ``%gcc``
-selects GCC. To reproduce a CI build, use the compiler version, variants, and
-dependency constraints from the CI job. For example, list the shared Dane
-specs in the RADIUSS Spack Configs submodule:
+``SPACK_DISABLE_LOCAL_CONFIG`` excludes personal ``~/.spack`` and system
+``/etc/spack`` settings. Site configuration and the selected environment,
+including its stack, remain active.
+
+``--spec`` takes a Spack spec **without the project name**. An empty spec
+retains package defaults while the stack selects compilers and MPI. Pass the
+empty string explicitly; omitting ``--spec`` makes Uberenv add a default
+compiler constraint.
+
+To prepare only a CI job's dependencies with Uberenv, copy
+``RADIUSS_SPACK_STACK`` and ``SPEC`` from its reproducer and pass ``SPEC`` to
+``--spec``. Shared Dane selections are also available in the RADIUSS Spack
+Configs submodule:
 
 .. code-block:: bash
 
-   git -C scripts/radiuss-spack-configs grep SPEC gitlab/radiuss-jobs/dane.yml
+   git -C scripts/radiuss-spack-configs grep -E 'RADIUSS_SPACK_STACK|SPEC' -- gitlab/radiuss-jobs/dane.yml
 
 Replace ``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` with their values
 from the project's CI settings before using a shared spec. Use specs intended
@@ -92,11 +106,40 @@ Shared machine configuration
 Uberenv selects configuration files for the platform and machine, using LC's
 ``SYS_TYPE`` as part of its detection. Check the paths printed by Uberenv.
 
-RADIUSS Spack Configs provides ``spack.yaml``, ``config.yaml``, and
-``packages.yaml`` files for supported platforms and machines. Compiler
-externals and named toolchains are defined in ``packages.yaml``. See
-:doc:`../maintainer_guide/index` for maintenance and :doc:`../reference/index`
-for file responsibilities.
+On TOSS/Cray, select a complete stack available on the machine before running
+Uberenv. For a ROCm build on Corona:
+
+.. code-block:: bash
+
+   export RADIUSS_SPACK_STACK=rocm-6.4.3-gcc-13.3.1-mvapich2-2.3.7.gcc_13
+
+Keep project features and dependency constraints in ``SPEC``. Enable ``+rocm``
+or ``+cuda`` only when the package supports them, and select a corresponding
+GPU stack. Shared CI jobs set ``RADIUSS_SPACK_STACK``; custom jobs must set it
+explicitly. Other platforms retain their existing compiler configuration.
+
+The supplied TOSS/Cray environments require ``LCSCHEDCLUSTER`` to name Corona,
+Dane or Matrix on TOSS, or Tioga or Tuolumne on Cray. Each platform has one
+``spack.yaml``; the variable selects the machine settings and stack directory.
+An unset or unsupported machine fails while loading the environment.
+A selected stack is required for stable, compiler-coherent concretization.
+RSC CI and maintained project jobs select one, but the Spack configuration does
+not itself require this selection. On supported machines, leaving
+``RADIUSS_SPACK_STACK`` unset loads generic settings and machine targets;
+Spack can discover compilers on ``PATH``, without enforcing stack coherence.
+Ask an RSC maintainer to
+:ref:`add a validated machine stack <edit-build-stack>`, or pass a custom
+environment that includes the platform ``packages.yaml``, your machine's
+settings and, optionally, an RSC stack compatible with its installations:
+
+.. code-block:: bash
+
+   python3 scripts/uberenv/uberenv.py \
+     --spack-env-file=/path/to/custom-spack.yaml \
+     --spec="" --prefix="${PWD}/uberenv_libs"
+
+:doc:`Stack configuration and maintenance <../maintainer_guide/index>`.
+:doc:`Configuration file responsibilities <../reference/index>`.
 
 .. _generate-config-file:
 
