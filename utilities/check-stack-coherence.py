@@ -12,13 +12,17 @@ bindings and the selected CUDA toolkit are still checked.
 import shlex
 
 import spack.config
-import spack.environment as ev
 from spack.spec import Spec, parse_with_version_concrete
 from spack.traverse import traverse_nodes
 
+try:
+    from spack.active_environment import active_environment
+except ImportError:
+    from spack.environment import active_environment
+
 
 def main():
-    environment = ev.active_environment()
+    environment = active_environment()
     if environment is None:
         raise SystemExit("Activate a concrete Spack environment first.")
     errors = []
