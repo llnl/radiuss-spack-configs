@@ -14,7 +14,7 @@ components for machine execution, allocations, and reporting.
 .. graphviz:: /figures/consumer-ci.dot
    :align: center
    :caption: Consumer CI combines shared specifications, project settings, and a selected CI component.
-   :alt: Shared jobs and project settings feed pipeline composition. The selected Shared CI component revision provides execution. The generated child pipeline runs the project preparation, build, and test driver with RAD_BAT_SPEC.
+   :alt: Shared jobs and project settings feed pipeline composition. The selected Shared CI component revision provides execution. The generated child pipeline runs the project preparation, build, and test driver with the selected spec.
 
 RADIUSS Spack Configs also has its own CI to :doc:`validate Spack environments
 <../ci_implementation/index>`.
@@ -36,11 +36,12 @@ version, including its required stages and inputs. Older ``project/ref/file``
 template examples are not interchangeable with the component interface.
 
 The shared catalog retains the ``SPEC`` variable because it also serves legacy
-consumers. Project-local rad-bat jobs should set ``RAD_BAT_SPEC`` and extend the
-machine job template. For example, the Dane GCC job uses
-``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` to let each project add
-applicable variants and dependencies. Set these in the project CI variables;
-do not impose a project-only option on all consumers.
+consumers; rad-bat accepts it as a compatibility fallback. Project-local
+rad-bat jobs should set ``RAD_BAT_SPEC``. Shared maintained jobs also provide
+``RADIUSS_SPACK_STACK`` and ``RAD_BAT_HOST_CONFIG_NAME``. For example, the
+Dane GCC job uses ``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` to let
+each project add applicable variants and dependencies. Set these in the
+project CI variables; do not impose a project-only option on all consumers.
 
 Overrides and merged configuration
 ----------------------------------
@@ -62,15 +63,15 @@ Use maintained host configurations with rad-bat
 ------------------------------------------------
 
 A project using :doc:`rad_bat` can keep one job definition for both ordinary
-CI and dependency refresh. Each maintained job stores its ``RAD_BAT_SPEC`` beside a
-stable ``RAD_BAT_HOST_CONFIG_NAME``. With ``RAD_BAT_MODE`` unset, the inputs
-select the workflow:
+CI and dependency refresh. Each maintained job stores its spec beside a stable
+``RAD_BAT_HOST_CONFIG_NAME``. With ``RAD_BAT_MODE`` unset, the inputs select
+the workflow:
 
 .. list-table:: Environment-driven mode selection
    :header-rows: 1
    :widths: 25 30 45
 
-   * - ``RAD_BAT_SPEC``
+   * - ``RAD_BAT_SPEC`` or ``SPEC``
      - Host-config selector
      - Selected mode
    * - Set
@@ -128,12 +129,24 @@ Project CI retains ownership of resource flags, specs, storage paths, and the
 project driver. See :doc:`../maintainer_guide/rad_bat` for this boundary and
 scheduler descriptor handling.
 
+.. _consumer-ci-reproducer:
+
 Reproduce a CI failure
 ----------------------
 
+Copy the block between ``### CI job ... reproducer`` and
+``### End of reproducer`` in the job log. It checks out the recorded project
+commit and submodules, exports the job variables, and invokes the project's
+:ref:`build/test script <write-ci-script>`. Run it on the named machine,
+adapting allocation options to the resources available to you.
+
+For dependency preparation alone, run :doc:`rad_bat` in Spack mode with the
+reproducer's ``RADIUSS_SPACK_STACK`` and expanded spec. See :doc:`how_to` for
+narrowing the failure to a rad-bat, Spack, CMake, or CTest command.
+
 When reporting a failure, include the project commit,
 ``git submodule status --recursive`` output, ``.rad-bat.json``, machine,
-selected mode, expanded ``RAD_BAT_SPEC``, host-config name,
+selected mode, expanded rad-bat spec, host-config name,
 and failing command. This information identifies the
 source, tools, and settings needed to reproduce the failure. In a compute allocation, run the
 :ref:`project build/test script <write-ci-script>` or the failing rad-bat,

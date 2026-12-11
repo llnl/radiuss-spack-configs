@@ -37,7 +37,7 @@ digraph components {
     fillcolor="#e3edf7"
   ];
   machine [
-    label=<packages.yaml / spack.yaml<BR/><FONT POINT-SIZE="10"><I>selected machine configuration</I></FONT>>,
+    label=<packages.yaml / machine.yaml / stacks<BR/><FONT POINT-SIZE="10"><I>selected platform, machine, and toolchain</I></FONT>>,
     shape=tab,
     fillcolor="#eee8f5",
     group=machine

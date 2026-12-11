@@ -40,13 +40,15 @@ project command without invoking Spack:
      --jobs 16
 
 ``spack`` is the explicit dependency-refresh path. The spec contains the
-project variants, compiler, and dependency constraints without the project
-name; ``rad-bat`` adds the configured project package at ``@develop``:
+project variants and dependency constraints without the project name;
+``rad-bat`` adds the configured project package at ``@develop``. On TOSS/Cray,
+select the compiler and MPI combination through a coherent RADIUSS stack:
 
 .. code-block:: bash
 
+   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
    scripts/radiuss-spack-configs/bin/rad-bat spack \
-     --spec "+openmp %gcc@13.3.1" \
+     --spec "+openmp" \
      --work-dir /dev/shm/rad-bat-refresh \
      --install-tree /usr/workspace/$USER/my-project/deps/generation-1 \
      --output-dir generated-host-configs \
@@ -57,6 +59,37 @@ This mode checks out the recorded Spack and remote package-repository commits,
 copies the selected machine environment, registers repositories, concretizes,
 and installs through the recipe's ``initconfig`` phase. It retains the one
 newly generated top-level ``.cmake`` file before running the project command.
+
+Select a coherent build stack
+-----------------------------
+
+The TOSS/Cray environment selected by ``spack.environment`` in
+``.rad-bat.json`` combines three layers supplied by RADIUSS Spack Configs:
+platform defaults, machine settings selected by ``LCSCHEDCLUSTER``, and the
+stack selected by ``RADIUSS_SPACK_STACK``. A stack fixes the C, C++, Fortran,
+and MPI providers throughout the dependency graph; the root spec continues to
+select project features such as ``+mpi``, ``+rocm``, or ``+cuda``.
+
+Maintained project CI jobs set ``RADIUSS_SPACK_STACK`` alongside their shared
+spec. For local dependency refresh, copy the stack and expanded spec from the
+CI reproducer or choose a stack file supported by the current machine. For
+example:
+
+.. code-block:: bash
+
+   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
+   export RAD_BAT_SPEC="+openmp"
+   export RAD_BAT_WORK_DIR=/dev/shm/rad-bat-refresh
+   export RAD_BAT_INSTALL_TREE=/usr/workspace/$USER/my-project/deps/generation-1
+   scripts/radiuss-spack-configs/bin/rad-bat
+
+``rad-bat`` copies the complete platform directory into its disposable Spack
+environment, including ``machine.yaml`` and ``stacks/``. Spack evaluates the
+environment-variable-controlled includes during setup. On the configured LC
+platforms, an unset or unsupported ``LCSCHEDCLUSTER`` is an error. Leaving
+``RADIUSS_SPACK_STACK`` unset loads generic machine settings but does not
+enforce compiler coherence; maintained TOSS/Cray jobs should always select a
+validated stack. See :doc:`../maintainer_guide/index` to add or audit one.
 
 Manage work and dependencies
 ----------------------------

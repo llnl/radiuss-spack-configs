@@ -1,0 +1,14 @@
+##############################################################################
+# Copyright (c) 2026, Lawrence Livermore National Security, LLC and
+# RADIUSS project contributors. See the COPYRIGHT file for details.
+#
+# SPDX-License-Identifier: (MIT)
+##############################################################################
+
+packages:
+  all:
+    require:
+    - target=zen4
+    # Package-specific requirements can bypass this fallback; RSC CI audits it.
+    - spec: amdgpu_target=gfx942
+      when: '+rocm'

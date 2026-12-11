@@ -1,8 +1,1 @@
-spack:
-  include:
-    - config.yaml
-    - packages.yaml
-  concretizer:
-    reuse: false
-    unify: false
-  view: false
+../spack.yaml

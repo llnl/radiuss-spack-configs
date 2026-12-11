@@ -242,6 +242,32 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse((destination / "spack.lock").exists())
             self.assertFalse((destination / ".spack-env").exists())
 
+    def test_reset_environment_copies_stack_layout_and_dereferences_links(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shared = root / "shared"
+            shared.mkdir()
+            (shared / "spack.yaml").write_text("spack:\n  include: []\n", encoding="utf-8")
+            template = root / "platform"
+            (template / "dane" / "stacks").mkdir(parents=True)
+            (template / "spack.yaml").symlink_to(shared / "spack.yaml")
+            (template / "dane" / "machine.yaml").write_text(
+                "packages: {}\n", encoding="utf-8"
+            )
+            (template / "dane" / "stacks" / "gcc.yaml").write_text(
+                "packages: {}\n", encoding="utf-8"
+            )
+
+            destination = root / "environment"
+            _reset_environment(template / "spack.yaml", destination)
+
+            self.assertTrue((destination / "spack.yaml").is_file())
+            self.assertFalse((destination / "spack.yaml").is_symlink())
+            self.assertTrue((destination / "dane" / "machine.yaml").is_file())
+            self.assertTrue(
+                (destination / "dane" / "stacks" / "gcc.yaml").is_file()
+            )
+
     def test_host_config_mode_only_runs_project_command(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
