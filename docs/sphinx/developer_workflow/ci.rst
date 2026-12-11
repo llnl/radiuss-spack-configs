@@ -37,8 +37,9 @@ template examples are not interchangeable with the component interface.
 
 The shared catalog retains the ``SPEC`` variable because it also serves legacy
 consumers; rad-bat accepts it as a compatibility fallback. Project-local
-rad-bat jobs should set ``RAD_BAT_SPEC``. Shared maintained jobs also provide
-``RADIUSS_SPACK_STACK`` and ``RAD_BAT_HOST_CONFIG_NAME``. For example, the
+rad-bat jobs should set ``RAD_BAT_SPEC`` and ``RAD_BAT_STACK``. Shared
+maintained jobs provide the native ``RADIUSS_SPACK_STACK`` compatibility
+input and ``RAD_BAT_HOST_CONFIG_NAME``. For example, the
 Dane GCC job uses ``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` to let
 each project add applicable variants and dependencies. Set these in the
 project CI variables; do not impose a project-only option on all consumers.
@@ -141,8 +142,8 @@ commit and submodules, exports the job variables, and invokes the project's
 adapting allocation options to the resources available to you.
 
 For dependency preparation alone, run :doc:`rad_bat` in Spack mode with the
-reproducer's ``RADIUSS_SPACK_STACK`` and expanded spec. See :doc:`how_to` for
-narrowing the failure to a rad-bat, Spack, CMake, or CTest command.
+reproducer's stack selection and expanded spec. See :doc:`how_to` for narrowing
+the failure to a rad-bat, Spack, CMake, or CTest command.
 
 When reporting a failure, include the project commit,
 ``git submodule status --recursive`` output, ``.rad-bat.json``, machine,

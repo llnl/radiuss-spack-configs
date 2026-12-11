@@ -112,12 +112,25 @@ def _spack_executable(checkout: Path) -> Path:
     return executable
 
 
-def _run_spack(executable: Path, arguments: List[str], cwd: Optional[Path] = None) -> None:
-    environment = os.environ.copy()
+def _spack_process_environment(
+    environment: Optional[Dict[str, str]] = None,
+) -> Dict[str, str]:
+    values = dict(os.environ if environment is None else environment)
+    stack = values.get("RAD_BAT_STACK")
+    if stack is not None:
+        values["RADIUSS_SPACK_STACK"] = stack
     # ``spack isolate`` makes its replacement user scope conditional on this
     # variable being absent. Do not let a caller's shell disable that scope.
-    environment.pop("SPACK_DISABLE_LOCAL_CONFIG", None)
-    run_command([str(executable)] + arguments, cwd=cwd, env=environment)
+    values.pop("SPACK_DISABLE_LOCAL_CONFIG", None)
+    return values
+
+
+def _run_spack(executable: Path, arguments: List[str], cwd: Optional[Path] = None) -> None:
+    run_command(
+        [str(executable)] + arguments,
+        cwd=cwd,
+        env=_spack_process_environment(),
+    )
 
 
 def _prepare_isolation(checkout: Path, isolation: Path, commit: str) -> None:

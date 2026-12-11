@@ -46,7 +46,7 @@ select the compiler and MPI combination through a coherent RADIUSS stack:
 
 .. code-block:: bash
 
-   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
+   export RAD_BAT_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
    scripts/radiuss-spack-configs/bin/rad-bat spack \
      --spec "+openmp" \
      --work-dir /dev/shm/rad-bat-refresh \
@@ -66,18 +66,20 @@ Select a coherent build stack
 The TOSS/Cray environment selected by ``spack.environment`` in
 ``.rad-bat.json`` combines three layers supplied by RADIUSS Spack Configs:
 platform defaults, machine settings selected by ``LCSCHEDCLUSTER``, and the
-stack selected by ``RADIUSS_SPACK_STACK``. A stack fixes the C, C++, Fortran,
+stack selected through ``RAD_BAT_STACK``. A stack fixes the C, C++, Fortran,
 and MPI providers throughout the dependency graph; the root spec continues to
 select project features such as ``+mpi``, ``+rocm``, or ``+cuda``.
 
-Maintained project CI jobs set ``RADIUSS_SPACK_STACK`` alongside their shared
-spec. For local dependency refresh, copy the stack and expanded spec from the
-CI reproducer or choose a stack file supported by the current machine. For
-example:
+``rad-bat`` passes this value to the native RSC environment as
+``RADIUSS_SPACK_STACK``. The native name remains a compatibility fallback for
+shared jobs and direct Spack use. Maintained project CI jobs set the stack
+alongside their shared spec. For local dependency refresh, copy the stack and
+expanded spec from the CI reproducer or choose a stack file supported by the
+current machine. For example:
 
 .. code-block:: bash
 
-   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
+   export RAD_BAT_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
    export RAD_BAT_SPEC="+openmp"
    export RAD_BAT_WORK_DIR=/dev/shm/rad-bat-refresh
    export RAD_BAT_INSTALL_TREE=/usr/workspace/$USER/my-project/deps/generation-1
@@ -87,7 +89,7 @@ example:
 environment, including ``machine.yaml`` and ``stacks/``. Spack evaluates the
 environment-variable-controlled includes during setup. On the configured LC
 platforms, an unset or unsupported ``LCSCHEDCLUSTER`` is an error. Leaving
-``RADIUSS_SPACK_STACK`` unset loads generic machine settings but does not
+both stack variables unset loads generic machine settings but does not
 enforce compiler coherence; maintained TOSS/Cray jobs should always select a
 validated stack. See :doc:`../maintainer_guide/index` to add or audit one.
 

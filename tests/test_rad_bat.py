@@ -15,7 +15,13 @@ from rad_bat import cli, logs
 from rad_bat.config import load_project_config
 from rad_bat.errors import RadBatError
 from rad_bat.runner import expand_command, run_command, scheduler_pass_fds
-from rad_bat.workflows import _git_checkout, _project_spec, _reset_environment, run_spack
+from rad_bat.workflows import (
+    _git_checkout,
+    _project_spec,
+    _reset_environment,
+    _spack_process_environment,
+    run_spack,
+)
 
 
 SPACK_COMMIT = "2a4c87fd44bd303643c0b0e0d7ed6fe1d1a23937"
@@ -173,6 +179,27 @@ class LogTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_rad_bat_stack_maps_to_radiuss_spack_stack(self):
+        environment = {
+            "RAD_BAT_STACK": "rad-bat-stack",
+            "RADIUSS_SPACK_STACK": "legacy-stack",
+            "SPACK_DISABLE_LOCAL_CONFIG": "1",
+        }
+
+        mapped = _spack_process_environment(environment)
+
+        self.assertEqual(mapped["RAD_BAT_STACK"], "rad-bat-stack")
+        self.assertEqual(mapped["RADIUSS_SPACK_STACK"], "rad-bat-stack")
+        self.assertNotIn("SPACK_DISABLE_LOCAL_CONFIG", mapped)
+        self.assertEqual(environment["RADIUSS_SPACK_STACK"], "legacy-stack")
+
+    def test_radiuss_spack_stack_remains_a_fallback(self):
+        mapped = _spack_process_environment(
+            {"RADIUSS_SPACK_STACK": "shared-job-stack"}
+        )
+
+        self.assertEqual(mapped["RADIUSS_SPACK_STACK"], "shared-job-stack")
+
     def test_conditional_spec_fragments_are_independent_and_optional(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
