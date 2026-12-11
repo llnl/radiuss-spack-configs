@@ -29,7 +29,7 @@ def main():
             continue
         root_count += len(roots)
         with environment.config_override_for_group(group=group):
-            packages = spack.config.get("packages")
+            packages = spack.config.CONFIG.get("packages")
             providers = {}
             for virtual in ("c", "cxx", "fortran", "mpi"):
                 requirements = packages.get(virtual, {}).get("require", [])

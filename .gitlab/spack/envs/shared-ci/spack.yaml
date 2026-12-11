@@ -14,7 +14,7 @@ spack:
     #llnl_radiuss: ./spack_repo/llnl_radiuss/
     builtin:
       git: https://github.com/spack/spack-packages.git
-      commit: 59a57a7981ce70b7d6277945cdab2ac9e593031c
+      commit: cf7de5367d78b32b1b27b5c6a1983a8f94d7f72d
   include:
   - $LCSCHEDCLUSTER/config.yaml
   - $LCSCHEDCLUSTER/machine.yaml
