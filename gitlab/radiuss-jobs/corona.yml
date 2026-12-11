@@ -11,4 +11,5 @@ rocmcc_6_4_3_hip:
     RADIUSS_SPACK_STACK: "rocm-6.4.3-gcc-13.3.1-mvapich2-2.3.7.gcc_13"
     SPEC: "${PROJECT_CORONA_VARIANTS} +rocm ${PROJECT_CORONA_DEPS}"
     MODULE_LIST: "rocm/6.4.3"
+    RAD_BAT_HOST_CONFIG_NAME: "corona-rocmcc_6_4_3_hip.cmake"
   extends: .job_on_corona

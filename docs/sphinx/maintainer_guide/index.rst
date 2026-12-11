@@ -28,7 +28,7 @@ stacks supply CPU targets.
      - When
    * - Select a project build stack
      - ``RADIUSS_SPACK_STACK=<name>``
-     - Before Uberenv creates the environment
+     - Before rad-bat creates the environment
    * - Select features to test
      - Root spec: ``+mpi``, ``+rocm`` or ``+cuda`` as appropriate
      - In project jobs or RSC root definitions
@@ -49,7 +49,7 @@ selects one stack for its environment and does not run this audit automatically.
 Select a stack for project CI
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-On Dane, for example, set the stack before Uberenv creates the environment:
+On Dane, for example, set the stack before rad-bat creates the environment:
 
 .. code-block:: bash
 
@@ -73,9 +73,10 @@ RSC CI and maintained TOSS/Cray project jobs select one; the Spack configuration
 does not itself reject an absent selection.
 
 For another LC machine, :ref:`add a validated machine stack <edit-build-stack>`
-or supply a custom environment through Uberenv's ``--spack-env-file`` option.
-A custom environment may include the platform ``packages.yaml`` and its own
-machine configuration, with an RSC stack whose installations match the machine.
+or select a custom environment with ``spack.environment`` in the project's
+``.rad-bat.json``. A custom environment may include the platform
+``packages.yaml`` and its own machine configuration, with an RSC stack whose
+installations match the machine.
 Compiler and MPI installations, runtime settings and GPU targets must match
 that machine.
 
@@ -285,6 +286,9 @@ in RADIUSS Spack Configs. Shared recipes belong upstream in
 `spack/spack-packages <https://github.com/spack/spack-packages>`_. For testing
 inside a consuming project, use :ref:`local-recipe-overrides`.
 
-* :doc:`../ci_implementation/index`
-* :doc:`track_spack_packages`
-* :doc:`baselines`
+* :doc:`../ci_implementation/index` describes validation purposes, manual
+  environment selection, and storage lifetimes.
+* :doc:`rad_bat` describes the native-Spack driver boundary, persistent
+  consumer storage, and scheduler descriptor handling.
+* :doc:`track_spack_packages` describes automated recipe revision proposals.
+* :doc:`baselines` describes recording and publishing tested combinations.
