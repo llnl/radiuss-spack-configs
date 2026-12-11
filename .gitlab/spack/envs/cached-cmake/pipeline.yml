@@ -10,6 +10,8 @@ variables:
   MY_SPACK_REPO: https://github.com/spack/spack.git
   # Match the Spack core revision used by spack-packages PR #4411.
   MY_SPACK_COMMIT: 9406aa4a3e71b815f34225ae864538edafba22f7
+  # Keep the new Spack database separate from v8; retain existing buildcaches.
+  SPACK_CI_INSTALL_STORAGE_ROOT: /usr/workspace/radiuss/install/bradiuss-spack-install-dbv9
 
 include:
   - local: .gitlab/corona.yml
