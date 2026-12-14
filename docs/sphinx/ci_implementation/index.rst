@@ -104,6 +104,9 @@ Storage lifetimes and reuse
    :caption: Repository CI separates temporary work from persistent installations and buildcaches.
    :alt: The selected environment uses a checkout shared per machine and pipeline and a cache isolated per job. Default-branch jobs write main storage; branch jobs write their own namespace and can read main binaries.
 
+**Legend:** parallelograms are storage areas. Dashed arrows show resources read
+by the pipeline; solid arrows show where it writes.
+
 Persistent storage is rooted at:
 
 .. code-block:: text

@@ -7,7 +7,8 @@
 Maintain platforms and shared specifications
 ============================================
 
-:doc:`Project development workflow <../developer_workflow/index>`.
+For dependency preparation, local builds and project CI, follow the
+:doc:`project development workflow <../developer_workflow/index>`.
 
 Platform configuration
 ----------------------
@@ -285,6 +286,8 @@ in RADIUSS Spack Configs. Shared recipes belong upstream in
 `spack/spack-packages <https://github.com/spack/spack-packages>`_. For testing
 inside a consuming project, use :ref:`local-recipe-overrides`.
 
-* :doc:`../ci_implementation/index`
-* :doc:`track_spack_packages`
-* :doc:`baselines`
+* :doc:`../ci_implementation/index`: run validation environments and inspect
+  their pipelines.
+* :doc:`track_spack_packages`: review upstream recipe updates and validate the
+  proposed revision.
+* :doc:`baselines`: publish a tested baseline and record its revisions and results.

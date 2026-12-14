@@ -16,6 +16,9 @@ components for machine execution, allocations, and reporting.
    :caption: Consumer CI combines shared specifications, project settings, and a selected CI component.
    :alt: Shared jobs and project settings feed pipeline composition. The selected Shared CI component revision provides execution. The generated child pipeline runs the project preparation, build, and test driver with SPEC.
 
+**Legend:** dashed arrows supply inputs, dotted arrows select a revision,
+and solid arrows show pipeline generation and execution.
+
 RADIUSS Spack Configs also has its own CI to :doc:`validate Spack environments
 <../ci_implementation/index>`.
 
@@ -39,6 +42,11 @@ Shared jobs set ``SPEC`` and extend the machine job template. For example,
 the Dane GCC job uses ``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` to
 let each project add applicable variants and dependencies. Set these in the
 project CI variables; do not impose a project-only option on all consumers.
+
+When updating a project to the stack-based TOSS/Cray configuration, ensure every
+custom or overridden job selects ``RADIUSS_SPACK_STACK``. Shared jobs already
+set it; an inline compiler constraint in ``SPEC`` does not replace the stack.
+See :ref:`select-build-stack` for available machines and stack selection.
 
 Overrides and merged configuration
 ----------------------------------

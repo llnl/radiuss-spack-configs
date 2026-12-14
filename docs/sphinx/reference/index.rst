@@ -120,3 +120,32 @@ Machine GPU targets use ``packages:all:require`` conditional on ``+rocm`` or
 ``require`` replaces these fallback requirements. The :ref:`stack coherence
 audit <stack-coherence-audit>` detects missing or incorrect machine targets
 after concretization.
+
+.. _diagram-conventions:
+
+Diagram symbols and relationships
+----------------------------------
+
+.. list-table:: Node shapes
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Shape
+     - Meaning
+   * - Folder
+     - Git repository or checkout
+   * - Note with a folded corner
+     - Package recipe
+   * - Tab
+     - Configuration or input specification
+   * - Small rectangle
+     - Selected revision or pin
+   * - Rounded rectangle
+     - Action or command
+   * - Parallelogram
+     - Generated artifact or storage area
+
+* **Solid arrows:** execution steps or generated outputs.
+* **Dashed arrows with open heads:** inputs, dependencies or ownership;
+  the edge label gives the relationship.
+* **Dotted arrows with V-shaped heads:** adoption of a selected revision.

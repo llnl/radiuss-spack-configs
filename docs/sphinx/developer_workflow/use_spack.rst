@@ -138,8 +138,10 @@ settings and, optionally, an RSC stack compatible with its installations:
      --spack-env-file=/path/to/custom-spack.yaml \
      --spec="" --prefix="${PWD}/uberenv_libs"
 
-:doc:`Stack configuration and maintenance <../maintainer_guide/index>`.
-:doc:`Configuration file responsibilities <../reference/index>`.
+To add or update a stack, follow
+:doc:`stack configuration and maintenance <../maintainer_guide/index>`.
+To identify the file responsible for a setting, consult
+:doc:`configuration file responsibilities <../reference/index>`.
 
 .. _generate-config-file:
 
