@@ -126,26 +126,7 @@ after concretization.
 Diagram symbols and relationships
 ----------------------------------
 
-.. list-table:: Node shapes
-   :header-rows: 1
-   :widths: 35 65
-
-   * - Shape
-     - Meaning
-   * - Folder
-     - Git repository or checkout
-   * - Note with a folded corner
-     - Package recipe
-   * - Tab
-     - Configuration or input specification
-   * - Small rectangle
-     - Selected revision or pin
-   * - Rounded rectangle
-     - Action or command
-   * - Parallelogram
-     - Generated artifact or storage area
-
-* **Solid arrows:** execution steps or generated outputs.
-* **Dashed arrows with open heads:** inputs, dependencies or ownership;
-  the edge label gives the relationship.
-* **Dotted arrows with V-shaped heads:** adoption of a selected revision.
+.. graphviz:: /figures/diagram-legend.dot
+   :align: center
+   :caption: Repositories, inputs, actions, outputs and revision adoption.
+   :alt: A folder represents a repository or checkout; a folded note a recipe; a tab configuration or a specification; a small rectangle a revision or pin; a rounded rectangle an action; and a parallelogram an artifact or storage. Solid arrows show steps or outputs, dashed open arrows inputs, dependencies or ownership, and dotted V-shaped arrows adoption of a revision.

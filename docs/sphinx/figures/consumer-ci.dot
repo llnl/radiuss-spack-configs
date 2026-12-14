@@ -13,4 +13,37 @@ digraph consumer_ci {
   ci -> pin [style=dashed, arrowhead=empty, label="available versions"];
   pin -> compose [style=dotted, arrowhead=vee, color="#874e69", label="adopt revision"];
   compose -> pipeline -> execute;
+
+  subgraph cluster_legend {
+    label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
+    node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
+    { rank=same;
+      legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_0_text [shape=plain, label="Input"];
+    }
+    legend_edge_0_from -> legend_edge_0_to [minlen=3, style=dashed, arrowhead=empty, color="#475569"];
+    legend_edge_0_to -> legend_edge_0_text [style=invis];
+    { rank=same;
+      legend_edge_1_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_text [shape=plain, label="Adopt revision"];
+    }
+    legend_edge_1_from -> legend_edge_1_to [minlen=3, style=dotted, arrowhead=vee, color="#874e69"];
+    legend_edge_1_to -> legend_edge_1_text [style=invis];
+    legend_edge_0_from -> legend_edge_1_from [style=invis];
+    legend_edge_0_to -> legend_edge_1_to [style=invis];
+    legend_edge_0_text -> legend_edge_1_text [style=invis];
+    { rank=same;
+      legend_edge_2_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_2_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_2_text [shape=plain, label="Generate / execute"];
+    }
+    legend_edge_2_from -> legend_edge_2_to [minlen=3, style=solid, arrowhead=normal, color="#475569"];
+    legend_edge_2_to -> legend_edge_2_text [style=invis];
+    legend_edge_1_from -> legend_edge_2_from [style=invis];
+    legend_edge_1_to -> legend_edge_2_to [style=invis];
+    legend_edge_1_text -> legend_edge_2_text [style=invis];
+  }
+  execute -> legend_edge_0_to [style=invis];
 }

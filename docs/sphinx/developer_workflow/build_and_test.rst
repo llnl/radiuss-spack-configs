@@ -13,10 +13,6 @@ Build and test
    :caption: Prepare once for a specification, then repeat the source build and test loop.
    :alt: Uberenv runs Spack to concretize a spec, install dependencies, and generate a host configuration. CMake and CTest build and test the project. Source edits repeat builds; recipe, dependency, or toolchain changes require rerunning Uberenv.
 
-**Legend:** rounded boxes are actions, the tab is the input specification,
-and the parallelogram is the generated host configuration. Arrows show
-execution and repetition.
-
 After :doc:`use_spack`, select the generated host configuration explicitly.
 Use the CMake executable recorded in the host configuration, or a compatible
 CMake on your PATH, on the same machine with the compiler modules used to

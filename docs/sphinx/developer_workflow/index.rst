@@ -17,10 +17,6 @@ and its RADIUSS Spack Configs submodule is at ``scripts/radiuss-spack-configs``.
    :caption: Components that turn project requirements into a generated host configuration.
    :alt: Uberenv configures Spack with the project's selected package recipes and machine settings. Spack concretizes the spec, installs dependencies, and generates a CMake host configuration.
 
-**Legend:** folders are repositories, notes are recipes, tabs are configuration,
-rounded boxes are commands, and parallelograms are generated files.
-Dashed arrows show ownership or inputs; solid arrows show outputs.
-
 Responsibilities
 ----------------
 

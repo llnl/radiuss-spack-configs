@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: MIT
+digraph diagram_legend {
+  rankdir=TB;
+  subgraph cluster_legend {
+    label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
+    node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
+    { rank=same;
+      legend_repository [shape=folder, label="Repository / checkout", style=filled];
+      legend_recipe [shape=note, label="Package recipe", style=filled];
+    }
+    legend_repository -> legend_recipe [style=invis];
+    { rank=same;
+      legend_configuration [shape=tab, label="Configuration / spec", style=filled];
+      legend_revision [shape=box, label="Revision / pin", style=filled];
+    }
+    legend_configuration -> legend_revision [style=invis];
+    legend_repository -> legend_configuration [style=invis];
+    { rank=same;
+      legend_action [shape=box, label="Action / command", style="rounded,filled"];
+      legend_artifact [shape=parallelogram, label="Artifact / storage", style=filled];
+    }
+    legend_action -> legend_artifact [style=invis];
+    legend_configuration -> legend_action [style=invis];
+    { rank=same;
+      legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_0_text [shape=plain, label="Step / output"];
+    }
+    legend_edge_0_from -> legend_edge_0_to [minlen=3, style=solid, arrowhead=normal, color="#475569"];
+    legend_edge_0_to -> legend_edge_0_text [style=invis];
+    legend_action -> legend_edge_0_from [style=invis];
+    { rank=same;
+      legend_edge_1_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_text [shape=plain, label="Input / dependency / ownership"];
+    }
+    legend_edge_1_from -> legend_edge_1_to [minlen=3, style=dashed, arrowhead=empty, color="#475569"];
+    legend_edge_1_to -> legend_edge_1_text [style=invis];
+    legend_edge_0_from -> legend_edge_1_from [style=invis];
+    legend_edge_0_to -> legend_edge_1_to [style=invis];
+    legend_edge_0_text -> legend_edge_1_text [style=invis];
+    { rank=same;
+      legend_edge_2_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_2_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_2_text [shape=plain, label="Adopt revision"];
+    }
+    legend_edge_2_from -> legend_edge_2_to [minlen=3, style=dotted, arrowhead=vee, color="#874e69"];
+    legend_edge_2_to -> legend_edge_2_text [style=invis];
+    legend_edge_1_from -> legend_edge_2_from [style=invis];
+    legend_edge_1_to -> legend_edge_2_to [style=invis];
+    legend_edge_1_text -> legend_edge_2_text [style=invis];
+  }
+}

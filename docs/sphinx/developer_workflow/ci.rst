@@ -16,9 +16,6 @@ components for machine execution, allocations, and reporting.
    :caption: Consumer CI combines shared specifications, project settings, and a selected CI component.
    :alt: Shared jobs and project settings feed pipeline composition. The selected Shared CI component revision provides execution. The generated child pipeline runs the project preparation, build, and test driver with SPEC.
 
-**Legend:** dashed arrows supply inputs, dotted arrows select a revision,
-and solid arrows show pipeline generation and execution.
-
 RADIUSS Spack Configs also has its own CI to :doc:`validate Spack environments
 <../ci_implementation/index>`.
 
