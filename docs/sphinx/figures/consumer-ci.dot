@@ -18,6 +18,17 @@ digraph consumer_ci {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
     node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
     { rank=same;
+      legend_repository [shape=folder, label="Repository", style="filled"];
+      legend_action [shape=box, label="Action", style="rounded,filled"];
+      legend_revision [shape=box, label="Revision", style="filled"];
+    }
+    legend_repository -> legend_action -> legend_revision [style=invis];
+    { rank=same;
+      legend_pipeline [shape=parallelogram, label="Pipeline", style="filled"];
+    }
+    legend_repository -> legend_pipeline [style=invis];
+    legend_pipeline -> legend_edge_0_from [style=invis];
+    { rank=same;
       legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_text [shape=plain, label="Input"];
@@ -45,5 +56,5 @@ digraph consumer_ci {
     legend_edge_1_to -> legend_edge_2_to [style=invis];
     legend_edge_1_text -> legend_edge_2_text [style=invis];
   }
-  execute -> legend_edge_0_to [style=invis];
+  execute -> legend_action [style=invis];
 }

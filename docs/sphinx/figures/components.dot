@@ -23,6 +23,19 @@ digraph components {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
     node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
     { rank=same;
+      legend_repository [shape=folder, label="Repository", style="filled"];
+      legend_recipe [shape=note, label="Recipe", style="filled"];
+      legend_configuration [shape=tab, label="Configuration", style="filled"];
+    }
+    legend_repository -> legend_recipe -> legend_configuration [style=invis];
+    { rank=same;
+      legend_action [shape=box, label="Action", style="rounded,filled"];
+      legend_artifact [shape=parallelogram, label="Generated file", style="filled"];
+    }
+    legend_action -> legend_artifact [style=invis];
+    legend_repository -> legend_action [style=invis];
+    legend_action -> legend_edge_0_from [style=invis];
+    { rank=same;
       legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_text [shape=plain, label="Input / ownership"];
@@ -40,5 +53,5 @@ digraph components {
     legend_edge_0_to -> legend_edge_1_to [style=invis];
     legend_edge_0_text -> legend_edge_1_text [style=invis];
   }
-  host -> legend_edge_0_to [style=invis];
+  host -> legend_recipe [style=invis];
 }

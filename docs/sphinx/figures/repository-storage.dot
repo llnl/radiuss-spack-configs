@@ -24,6 +24,13 @@ digraph repository_storage {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
     node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
     { rank=same;
+      legend_checkout [shape=folder, label="Checkout", style="filled"];
+      legend_action [shape=box, label="Action", style="rounded,filled"];
+      legend_storage [shape=parallelogram, label="Storage", style="filled"];
+    }
+    legend_checkout -> legend_action -> legend_storage [style=invis];
+    legend_checkout -> legend_edge_0_from [style=invis];
+    { rank=same;
       legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_text [shape=plain, label="Read resource"];
@@ -41,5 +48,5 @@ digraph repository_storage {
     legend_edge_0_to -> legend_edge_1_to [style=invis];
     legend_edge_0_text -> legend_edge_1_text [style=invis];
   }
-  branch -> legend_edge_0_to [style=invis];
+  branch -> legend_action [style=invis];
 }

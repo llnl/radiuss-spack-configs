@@ -31,6 +31,13 @@ digraph release_pins {
   subgraph cluster_legend {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
     node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
+    { rank=same;
+      legend_repository [shape=folder, label="Repository", style="filled"];
+      legend_action [shape=box, label="Action", style="rounded,filled"];
+      legend_revision [shape=box, label="Revision", style="filled"];
+    }
+    legend_repository -> legend_action -> legend_revision [style=invis];
+    legend_repository -> legend [style=invis];
     legend [shape=plain, label=<
       <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="4">
         <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Repository</B></TD></TR>
@@ -57,5 +64,5 @@ digraph release_pins {
     legend_edge_0_to -> legend_edge_1_to [style=invis];
     legend_edge_0_text -> legend_edge_1_text [style=invis];
   }
-  { r2; source; } -> legend [style=invis];
+  { r2; source; } -> legend_action [style=invis];
 }
