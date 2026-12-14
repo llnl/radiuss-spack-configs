@@ -30,39 +30,27 @@ digraph release_pins {
 
   subgraph cluster_legend {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
-    node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
+    node [fontsize=10, margin="0.06,0.03", height=0.25];
     { rank=same;
-      legend_repository [shape=folder, label="Repository", style="filled"];
-      legend_action [shape=box, label="Action", style="rounded,filled"];
-      legend_revision [shape=box, label="Revision", style="filled"];
+      legend_pad_left [shape=box, label="", fixedsize=true, width=0.26368, height=0.01, style=invis];
+      legend_shape_0 [shape=folder, label="spack-packages", fillcolor="#fff2cf", style="filled"];
+      legend_shape_1 [shape=folder, label="RAJA", fillcolor="#e3edf7", style="filled"];
+      legend_center [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_shape_2 [shape=box, label="Action", fillcolor="#e3edf7", style="rounded,filled"];
+      legend_shape_3 [shape=box, label="Revision", fillcolor="#fff2cf", style="filled"];
+      legend_pad_right [shape=box, label="", fixedsize=true, width=1.01375, height=0.01, style=invis];
     }
-    legend_repository -> legend_action -> legend_revision [style=invis];
-    legend_repository -> legend [style=invis];
-    legend [shape=plain, label=<
-      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="4">
-        <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Repository</B></TD></TR>
-        <TR><TD BGCOLOR="#fff2cf" BORDER="1" WIDTH="22"> </TD><TD ALIGN="LEFT">spack-packages</TD></TR>
-        <TR><TD BGCOLOR="#e3edf7" BORDER="1"> </TD><TD ALIGN="LEFT">Project repository (RAJA)</TD></TR>
-      </TABLE>
-    >];
+    legend_pad_left -> legend_shape_0 -> legend_shape_1 -> legend_center -> legend_shape_2 -> legend_shape_3 -> legend_pad_right [minlen=0, style=invis];
     { rank=same;
       legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
-      legend_edge_0_text [shape=plain, label="Step / output"];
-    }
-    legend_edge_0_from -> legend_edge_0_to [minlen=3, style=solid, arrowhead=normal, color="#475569"];
-    legend_edge_0_to -> legend_edge_0_text [style=invis];
-    legend -> legend_edge_0_from [style=invis];
-    { rank=same;
       legend_edge_1_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_1_to [shape=point, label="", width=0.01, height=0.01, style=invis];
-      legend_edge_1_text [shape=plain, label="Adopt revision"];
     }
-    legend_edge_1_from -> legend_edge_1_to [minlen=3, style=dotted, arrowhead=vee, color="#874e69"];
-    legend_edge_1_to -> legend_edge_1_text [style=invis];
-    legend_edge_0_from -> legend_edge_1_from [style=invis];
-    legend_edge_0_to -> legend_edge_1_to [style=invis];
-    legend_edge_0_text -> legend_edge_1_text [style=invis];
+    legend_edge_0_from -> legend_edge_0_to [minlen=2, style=solid, arrowhead=normal, color="#475569", label="Step / output"];
+    legend_edge_1_from -> legend_edge_1_to [minlen=2, style=dotted, arrowhead=vee, color="#874e69", label="Adopt revision"];
+    legend_edge_0_to -> legend_edge_1_from [minlen=1, style=invis];
+    legend_center -> legend_edge_0_to [style=invis];
   }
-  { r2; source; } -> legend_action [style=invis];
+  { r2; source; } -> legend_center [style=invis];
 }

@@ -14,21 +14,21 @@ digraph developer_loop {
 
   subgraph cluster_legend {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
-    node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
+    node [fontsize=10, margin="0.06,0.03", height=0.25];
     { rank=same;
-      legend_configuration [shape=tab, label="Configuration / spec", style=filled];
-      legend_action [shape=box, label="Action / command", style="rounded,filled"];
-      legend_artifact [shape=parallelogram, label="Artifact / storage", style=filled];
+      legend_pad_left [shape=box, label="", fixedsize=true, width=0.42161, height=0.01, style=invis];
+      legend_shape_0 [shape=tab, label="Config / spec", fillcolor="#eee8f5", style="filled"];
+      legend_shape_1 [shape=box, label="Action", fillcolor="#e1f2e8", style="rounded,filled"];
+      legend_shape_2 [shape=parallelogram, label="Generated file", fillcolor="#dcf2f4", style="filled"];
+      legend_pad_right [shape=box, label="", fixedsize=true, width=0.95292, height=0.01, style=invis];
     }
-    legend_configuration -> legend_action -> legend_artifact [style=invis];
+    legend_pad_left -> legend_shape_0 -> legend_shape_1 -> legend_shape_2 -> legend_pad_right [minlen=0, style=invis];
     { rank=same;
       legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
-      legend_edge_0_text [shape=plain, label="Execution / repetition"];
     }
-    legend_edge_0_from -> legend_edge_0_to [minlen=3, style=solid, arrowhead=normal, color="#475569"];
-    legend_edge_0_to -> legend_edge_0_text [style=invis];
-    legend_configuration -> legend_edge_0_from [style=invis];
+    legend_edge_0_from -> legend_edge_0_to [minlen=2, style=solid, arrowhead=normal, color="#475569", label="Execution / repetition"];
+    legend_shape_1 -> legend_edge_0_from [style=invis];
   }
-  edit -> legend_action [style=invis];
+  edit -> legend_shape_1 [style=invis];
 }

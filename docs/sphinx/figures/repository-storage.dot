@@ -22,31 +22,25 @@ digraph repository_storage {
 
   subgraph cluster_legend {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
-    node [fontsize=10, margin="0.08,0.04", height=0.25, fillcolor=white];
+    node [fontsize=10, margin="0.06,0.03", height=0.25];
     { rank=same;
-      legend_checkout [shape=folder, label="Checkout", style="filled"];
-      legend_action [shape=box, label="Action", style="rounded,filled"];
-      legend_storage [shape=parallelogram, label="Storage", style="filled"];
+      legend_pad_left [shape=box, label="", fixedsize=true, width=3.87111, height=0.01, style=invis];
+      legend_shape_0 [shape=folder, label="Checkout", fillcolor="#e3edf7", style="filled"];
+      legend_shape_1 [shape=box, label="Action", fillcolor="#e1f2e8", style="rounded,filled"];
+      legend_shape_2 [shape=parallelogram, label="Storage", fillcolor="#dcf2f4", style="filled"];
+      legend_pad_right [shape=box, label="", fixedsize=true, width=0.27389, height=0.01, style=invis];
     }
-    legend_checkout -> legend_action -> legend_storage [style=invis];
-    legend_checkout -> legend_edge_0_from [style=invis];
+    legend_pad_left -> legend_shape_0 -> legend_shape_1 -> legend_shape_2 -> legend_pad_right [minlen=0, style=invis];
     { rank=same;
       legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
-      legend_edge_0_text [shape=plain, label="Read resource"];
-    }
-    legend_edge_0_from -> legend_edge_0_to [minlen=3, style=dashed, arrowhead=empty, color="#475569"];
-    legend_edge_0_to -> legend_edge_0_text [style=invis];
-    { rank=same;
       legend_edge_1_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_1_to [shape=point, label="", width=0.01, height=0.01, style=invis];
-      legend_edge_1_text [shape=plain, label="Write output"];
     }
-    legend_edge_1_from -> legend_edge_1_to [minlen=3, style=solid, arrowhead=normal, color="#475569"];
-    legend_edge_1_to -> legend_edge_1_text [style=invis];
-    legend_edge_0_from -> legend_edge_1_from [style=invis];
-    legend_edge_0_to -> legend_edge_1_to [style=invis];
-    legend_edge_0_text -> legend_edge_1_text [style=invis];
+    legend_edge_0_from -> legend_edge_0_to [minlen=2, style=dashed, arrowhead=empty, color="#475569", label="Read resource"];
+    legend_edge_1_from -> legend_edge_1_to [minlen=2, style=solid, arrowhead=normal, color="#475569", label="Write output"];
+    legend_edge_0_to -> legend_edge_1_from [minlen=1, style=invis];
+    legend_shape_1 -> legend_edge_0_to [style=invis];
   }
-  branch -> legend_action [style=invis];
+  branch -> legend_shape_1 [style=invis];
 }
