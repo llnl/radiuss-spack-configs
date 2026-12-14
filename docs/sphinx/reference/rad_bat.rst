@@ -13,7 +13,8 @@ it translates environment variables into one of the same workflows.
 
 .. code-block:: text
 
-   rad-bat host-config --host-config PATH [--work-dir PATH]
+   rad-bat host-config --host-config PATH [--work-dir PATH] [--spec SPEC]
+       [--provenance-policy {off,warn,error}]
        [--source PATH] [--jobs N] [-- COMMAND...]
 
    rad-bat spack --spec SPEC --work-dir PATH
@@ -32,6 +33,14 @@ The direct ``spack`` command defaults its install tree and output directory
 below the work directory. Environment-driven CI execution requires an explicit
 persistent install tree. ``--host-config-name`` must be a filename ending in
 ``.cmake`` without a directory component.
+
+Spack mode prepends readable provenance fields to the retained host-config.
+They identify the expanded project spec, stack, RSC and Spack revisions,
+package repositories, machine environment, install tree, and available CI
+links. ``--provenance-policy`` optionally compares the declarative fields in
+host-config mode without invoking Spack. ``off`` is the default; ``warn`` logs
+differences and continues, while ``error`` stops before the project driver.
+Use ``--spec`` to supply the current spec for this comparison.
 
 Project configuration
 ---------------------
@@ -165,6 +174,9 @@ Environment-driven execution
    * - ``RAD_BAT_PUSH_TO_BUILDCACHE``
      - Boolean opt-in to publish dependencies. Legacy ``PUSH_TO_REGISTRY`` is
        accepted when the prefixed variable is absent.
+   * - ``RAD_BAT_PROVENANCE_POLICY``
+     - Host-config comparison policy: ``off`` (default), ``warn``, or
+       ``error``. The current ``RAD_BAT_SPEC`` is included when available.
 
 With ``RAD_BAT_MODE`` unset, a host-config selector takes precedence over a
 spec. A selector alone chooses host-config mode, a spec alone chooses Spack
@@ -172,6 +184,11 @@ mode, both choose host-config mode, and neither is an error. An explicit mode
 still validates its required inputs. A missing host configuration never falls
 back to Spack. Stack selection is used only by Spack mode and does not select a
 mode by itself.
+
+The provenance comparison checks recorded declarative inputs only. It does not
+concretize and cannot detect changes hidden behind moving references or in
+external installations; it is therefore not a proof that a host-config is
+current.
 
 ``RAD_BAT_LOG_START_TIME`` and ``RAD_BAT_LOG_DEPTH`` are internal logging
 context propagated to project drivers that use ``rad_bat.logs``. Projects

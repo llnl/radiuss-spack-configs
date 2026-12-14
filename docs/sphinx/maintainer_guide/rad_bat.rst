@@ -18,6 +18,7 @@ Keep the generic and project-specific boundaries explicit. ``rad-bat`` owns:
   buildcache configuration;
 * dependency installation, generated host-config discovery, and safe project
   command expansion;
+* readable host-config provenance and optional declarative comparison;
 * nested timed GitLab sections, diagnostics, process status, and scheduler
   descriptor propagation.
 
@@ -45,6 +46,14 @@ or commit-pinned remote repositories in configured precedence order. It then:
 tool-managed work rather than the persistent dependency prefix. Updating a
 Spack pin must not remove installations still referenced by maintained host
 configurations.
+
+Generated host-configs record the expanded spec, stack, RSC and Spack
+revisions, repository inputs, machine environment, install tree, and available
+CI links as individually readable fields. Host-config mode can compare the
+declarative fields without invoking Spack, with an ``off``, ``warn``, or
+``error`` policy. This is a consistency check, not concrete-DAG invalidation:
+moving references and changes in external installations remain outside its
+view.
 
 Storage and dependency reuse
 ----------------------------

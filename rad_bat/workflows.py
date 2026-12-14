@@ -12,6 +12,12 @@ from typing import Dict, Iterator, List, Optional, Tuple
 from .config import ProjectConfig, RepositoryConfig
 from .errors import RadBatError
 from . import logs
+from .provenance import (
+    POLICIES,
+    check_provenance,
+    collect_provenance,
+    write_provenance,
+)
 from .runner import capture_command, expand_command, run_command
 
 
@@ -66,10 +72,21 @@ def run_host_config(
     work_dir: Optional[str],
     jobs: int,
     command: Optional[List[str]],
+    provenance_policy: str = "off",
+    spec: Optional[str] = None,
 ) -> None:
     path = _resolve_from_root(config.root, host_config)
     if not path.is_file():
         raise RadBatError("host-config does not exist: {}".format(path))
+    if provenance_policy not in POLICIES:
+        raise RadBatError("provenance policy must be off, warn, or error")
+    if provenance_policy != "off":
+        project_spec = _project_spec(config, spec) if spec is not None else None
+        check_provenance(
+            path,
+            collect_provenance(config, project_spec),
+            provenance_policy,
+        )
     resolved_work_dir = (
         _resolve_from_root(config.root, work_dir)
         if work_dir
@@ -426,6 +443,10 @@ def run_spack(
             raise RadBatError("--host-config-name must be a .cmake filename without a directory")
         retained = host_configs / output_name
         shutil.copy2(str(generated), str(retained))
+        write_provenance(
+            retained,
+            collect_provenance(config, project_spec, install_tree),
+        )
         logs.info("Retained generated host-config: {}".format(retained))
 
     with logs.sections.section("project", "Project build and test", collapsed=False):

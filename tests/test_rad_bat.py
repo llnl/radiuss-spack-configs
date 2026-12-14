@@ -14,6 +14,12 @@ from unittest import mock
 from rad_bat import cli, logs
 from rad_bat.config import load_project_config
 from rad_bat.errors import RadBatError
+from rad_bat.provenance import (
+    check_provenance,
+    collect_provenance,
+    read_provenance,
+    write_provenance,
+)
 from rad_bat.runner import expand_command, run_command, scheduler_pass_fds
 from rad_bat.workflows import (
     _git_checkout,
@@ -313,6 +319,61 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn(str((root / "work with spaces").resolve()), command.call_args.args[0])
             self.assertTrue((root / "work with spaces").is_dir())
 
+    def test_host_config_provenance_is_readable_and_machine_parseable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_config(root)
+            config = load_project_config(root)
+            host_config = root / "generated.cmake"
+            host_config.write_text("# generated\n", encoding="utf-8")
+            provenance = collect_provenance(
+                config,
+                "umpire@develop +tools",
+                root / "install",
+                {
+                    "SYS_TYPE": "test-system",
+                    "RAD_BAT_STACK": "gcc",
+                    "CI_PIPELINE_URL": "https://ci.invalid/pipelines/42",
+                },
+            )
+
+            write_provenance(host_config, provenance)
+
+            text = host_config.read_text(encoding="utf-8")
+            self.assertIn(
+                '# rad-bat provenance project_spec: "umpire@develop +tools"',
+                text,
+            )
+            self.assertIn('# rad-bat provenance stack: "gcc"', text)
+            self.assertIn(
+                '# rad-bat provenance spack_commit: "{}"'.format(SPACK_COMMIT),
+                text,
+            )
+            self.assertEqual(read_provenance(host_config), provenance)
+
+    def test_provenance_policy_can_warn_or_error_without_running_spack(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_config(root)
+            config = load_project_config(root)
+            host_config = root / "generated.cmake"
+            host_config.write_text("# generated\n", encoding="utf-8")
+            recorded = collect_provenance(
+                config,
+                "umpire@develop +tools",
+                environment={"SYS_TYPE": "test-system", "RAD_BAT_STACK": "gcc"},
+            )
+            write_provenance(host_config, recorded)
+            current = dict(recorded)
+            current["project_spec"] = "umpire@develop +mpi"
+
+            output = io.StringIO()
+            with redirect_stdout(output):
+                check_provenance(host_config, current, "warn")
+            self.assertIn("project_spec differs", output.getvalue())
+            with self.assertRaisesRegex(RadBatError, "provenance differs"):
+                check_provenance(host_config, current, "error")
+
     def test_spack_mode_prepares_dependencies_and_retains_host_config(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -370,6 +431,13 @@ class WorkflowTests(unittest.TestCase):
 
             retained = output_dir / "job.cmake"
             self.assertTrue(retained.is_file())
+            retained_provenance = read_provenance(retained)
+            self.assertEqual(
+                retained_provenance["project_spec"], "umpire@develop +tools"
+            )
+            self.assertEqual(
+                retained_provenance["install_tree"], str(install_tree.resolve())
+            )
             flattened = [argument for command in commands for argument in command]
             self.assertIn("concretize", flattened)
             self.assertIn("initconfig", flattened)
@@ -561,6 +629,24 @@ class EnvironmentTests(unittest.TestCase):
             )
             self.assertEqual(workflow.call_args.args[2], str(root / "work"))
             self.assertEqual(workflow.call_args.args[3], 2)
+
+    def test_bare_command_maps_provenance_policy_and_spec(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_config(root)
+            environment = {
+                "RAD_BAT_SOURCE_DIR": str(root),
+                "RAD_BAT_SPEC": "+tools",
+                "RAD_BAT_HOST_CONFIG_DIR": "host-configs",
+                "RAD_BAT_HOST_CONFIG_NAME": "job.cmake",
+                "RAD_BAT_PROVENANCE_POLICY": "warn",
+            }
+            with mock.patch.dict(os.environ, environment, clear=True), mock.patch(
+                "rad_bat.cli.run_host_config"
+            ) as workflow:
+                self.assertEqual(cli.main([]), 0)
+            self.assertEqual(workflow.call_args.args[5], "warn")
+            self.assertEqual(workflow.call_args.args[6], "+tools")
 
     def test_missing_host_config_does_not_fall_back_to_spack(self):
         with tempfile.TemporaryDirectory() as temporary:

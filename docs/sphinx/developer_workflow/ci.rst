@@ -110,11 +110,14 @@ commit them to the project's ``host-configs/`` directory through the normal
 GitHub pull-request workflow. The GitLab mirror is not modified by the
 pipeline, and generated files never overwrite tracked files automatically.
 
-``rad-bat`` does not infer staleness or compare fingerprints. Such a check
-would require concretization merely to decide whether concretization can be
-skipped and would still be incomplete for moving targets. Intentionally
-dynamic jobs should select Spack mode explicitly. Buildcache publication is
-also explicit through ``RAD_BAT_PUSH_TO_BUILDCACHE``.
+``rad-bat`` does not infer staleness or compute a concrete-DAG fingerprint.
+It records readable declarative provenance in generated host-configs and can
+compare it in host-config mode with an ``off``, ``warn``, or ``error`` policy.
+This comparison does not invoke Spack and remains incomplete for moving
+references and external state. Developers therefore remain responsible for
+requesting refreshes; intentionally dynamic jobs should select Spack mode
+explicitly. Buildcache publication is also explicit through
+``RAD_BAT_PUSH_TO_BUILDCACHE``.
 
 Connect rad-bat to Shared CI
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

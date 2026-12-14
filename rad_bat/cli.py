@@ -9,6 +9,7 @@ from typing import List, Optional
 from . import logs
 from .config import load_project_config
 from .errors import RadBatError
+from .provenance import POLICIES
 from .workflows import run_host_config, run_spack
 
 
@@ -47,6 +48,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     host_config.add_argument("--host-config", required=True)
     host_config.add_argument("--work-dir")
+    host_config.add_argument(
+        "--spec",
+        help="current spec used when checking host-config provenance",
+    )
+    host_config.add_argument(
+        "--provenance-policy",
+        choices=sorted(POLICIES),
+        default="off",
+        help="off, warn, or error on declarative provenance differences",
+    )
     _add_common(host_config)
 
     spack = subparsers.add_parser("spack", help="generate a host-config with native Spack")
@@ -175,6 +186,8 @@ def _run_environment() -> None:
             _ci_value("RAD_BAT_WORK_DIR"),
             jobs,
             None,
+            _ci_value("RAD_BAT_PROVENANCE_POLICY") or "off",
+            spec,
         )
         return
     upstream_value = _ci_value("RAD_BAT_UPSTREAMS") or ""
@@ -213,6 +226,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 arguments.work_dir,
                 arguments.jobs,
                 _command(arguments.command),
+                arguments.provenance_policy,
+                arguments.spec,
             )
         else:
             run_spack(
