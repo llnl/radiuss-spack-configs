@@ -1,0 +1,167 @@
+# Mixed-compiler HIP test: GCC owns C/C++, LLVM-AMDGPU owns HIP.
+# Keep this stack self-contained: spack env create does not copy nested includes.
+# Match the standard ROCm 6.4.3 stack's versions and installed compiler metadata.
+# No GCC-compatible Cray MPI external has been verified for this test stack.
+
+packages:
+  c:
+    require::
+    - gcc@=13.3.1
+  cxx:
+    require::
+    - gcc@=13.3.1
+  fortran:
+    require:
+    - gcc@=13.3.1
+  hip-lang:
+    require:
+    - llvm-amdgpu@=6.4.3
+  llvm-amdgpu:
+    buildable: false
+    externals:
+    - spec: llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+      extra_attributes:
+        compilers:
+          c: /opt/rocm-6.4.3/llvm/bin/amdclang
+          cxx: /opt/rocm-6.4.3/llvm/bin/amdclang++
+          hip: /opt/rocm-6.4.3/llvm/bin/amdclang++
+        flags: {}
+        environment: {}
+        extra_rpaths: [/opt/rocm-6.4.3/lib, /opt/rocm-6.4.3/llvm/lib, /opt/cray/pe/mpich/9.0.1/gtl/lib]
+  gcc:
+    buildable: false
+    externals:
+    - spec: gcc@13.3.1 languages='c,c++,fortran'
+      prefix: /collab/usr/global/tools/tce4/packages/gcc/gcc-13.3.1
+      extra_attributes:
+        compilers:
+          c: /usr/tce/packages/gcc/gcc-13.3.1-magic/bin/gcc
+          cxx: /usr/tce/packages/gcc/gcc-13.3.1-magic/bin/g++
+          fortran: /usr/tce/packages/gcc/gcc-13.3.1-magic/bin/gfortran
+        flags: {}
+        environment: {}
+        extra_rpaths: []
+  gcc-runtime:
+    require:
+    - '@=13.3.1 %gcc@=13.3.1'
+  mpi:
+    require:
+    - cray-mpich@=9.0.1
+  cray-mpich:
+    buildable: false
+    externals:: []
+  hip:
+    # The installed SDK does not constrain consumers' C/C++ compiler.
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals::
+    - spec: hip@6.4.3
+      prefix: /opt/rocm-6.4.3
+  hipsparse:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: hipsparse@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  hipblas:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: hipblas@6.4.3%llvm-amdgpu@6.4.3 ^hipblas-common@6.4.3
+      prefix: /opt/rocm-6.4.3
+  hipblas-common:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: hipblas-common@6.4.3
+      prefix: /opt/rocm-6.4.3
+  hipsolver:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: hipsolver@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  hsa-rocr-dev:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: hsa-rocr-dev@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocminfo:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocminfo@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocm-device-libs:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocm-device-libs@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocprim:
+    # Pin the SDK version without fixing consumers' C/C++ compiler to LLVM.
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals::
+    - spec: rocprim@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocprofiler-sdk:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocprofiler-sdk@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocthrust:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocthrust@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocsparse:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocsparse@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocrand:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocrand@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocblas:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocblas@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocsolver:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocsolver@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
+  rocm-core:
+    require:
+    - '@=6.4.3'
+    buildable: false
+    externals:
+    - spec: rocm-core@6.4.3%llvm-amdgpu@6.4.3
+      prefix: /opt/rocm-6.4.3
