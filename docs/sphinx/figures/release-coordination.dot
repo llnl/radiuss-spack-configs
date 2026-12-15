@@ -54,14 +54,29 @@ digraph release_coordination {
   pin -> converge [style=dotted, arrowhead=vee, color="#874e69", label="replace candidate pins"];
   converge -> publish -> metadata -> close;
 
-  legend [shape=plain, label=<
-    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="4">
-      <TR><TD COLSPAN="2" ALIGN="LEFT"><B>Action location</B></TD></TR>
-      <TR><TD BGCOLOR="#fff2cf" BORDER="1" WIDTH="22"> </TD><TD ALIGN="LEFT">spack-packages</TD></TR>
-      <TR><TD BGCOLOR="#e3edf7" BORDER="1"> </TD><TD ALIGN="LEFT">Project repositories</TD></TR>
-      <TR><TD BGCOLOR="#eee8f5" BORDER="1"> </TD><TD ALIGN="LEFT">radiuss-spack-configs</TD></TR>
-      <TR><TD BGCOLOR="#f1f5f9" BORDER="1"> </TD><TD ALIGN="LEFT">Cross-repository coordination</TD></TR>
-    </TABLE>
-  >];
-  close -> legend [style=invis];
+  subgraph cluster_legend {
+    label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
+    node [fontsize=10, margin="0.06,0.03", height=0.25];
+    { rank=same;
+      legend_pad_left [shape=box, label="", fixedsize=true, width=0.02444, height=0.01, style=invis];
+      legend_shape_0 [shape=box, label="Action\nspack-packages", fillcolor="#fff2cf", style="rounded,filled"];
+      legend_shape_1 [shape=box, label="Action\nProjects", fillcolor="#e3edf7", style="rounded,filled"];
+      legend_shape_2 [shape=box, label="Action\nRSC", fillcolor="#eee8f5", style="rounded,filled"];
+      legend_shape_3 [shape=box, label="Action\nCoordination", fillcolor="#f1f5f9", style="rounded,filled"];
+      legend_shape_4 [shape=box, label="Revision", fillcolor="#fff2cf", style="filled"];
+      legend_pad_right [shape=box, label="", fixedsize=true, width=0.03111, height=0.01, style=invis];
+    }
+    legend_pad_left -> legend_shape_0 -> legend_shape_1 -> legend_shape_2 -> legend_shape_3 -> legend_shape_4 -> legend_pad_right [minlen=0, style=invis];
+    { rank=same;
+      legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+    }
+    legend_edge_0_from -> legend_edge_0_to [minlen=2, style=solid, arrowhead=normal, color="#475569", label="Step / output"];
+    legend_edge_1_from -> legend_edge_1_to [minlen=2, style=dotted, arrowhead=vee, color="#874e69", label="Adopt revision"];
+    legend_edge_0_to -> legend_edge_1_from [minlen=1, style=invis];
+    legend_shape_2 -> legend_edge_0_to [style=invis];
+  }
+  close -> legend_shape_2 [style=invis];
 }

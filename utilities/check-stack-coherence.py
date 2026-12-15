@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026, Lawrence Livermore National Security, LLC and
+# RADIUSS project contributors. See the COPYRIGHT file for details.
+#
+# SPDX-License-Identifier: (MIT)
+
 """Audit a concrete stack environment: spack python check-stack-coherence.py.
 
 Requirements on language/MPI virtuals are checked against every recorded edge,
