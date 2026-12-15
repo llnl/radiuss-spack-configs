@@ -40,6 +40,11 @@ the Dane GCC job uses ``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` to
 let each project add applicable variants and dependencies. Set these in the
 project CI variables; do not impose a project-only option on all consumers.
 
+When updating a project to the stack-based TOSS/Cray configuration, ensure every
+custom or overridden job selects ``RADIUSS_SPACK_STACK``. Shared jobs already
+set it; an inline compiler constraint in ``SPEC`` does not replace the stack.
+See :ref:`select-build-stack` for available machines and stack selection.
+
 Overrides and merged configuration
 ----------------------------------
 

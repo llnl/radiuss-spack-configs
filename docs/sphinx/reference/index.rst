@@ -120,3 +120,13 @@ Machine GPU targets use ``packages:all:require`` conditional on ``+rocm`` or
 ``require`` replaces these fallback requirements. The :ref:`stack coherence
 audit <stack-coherence-audit>` detects missing or incorrect machine targets
 after concretization.
+
+.. _diagram-conventions:
+
+Diagram symbols and relationships
+----------------------------------
+
+.. graphviz:: /figures/diagram-legend.dot
+   :align: center
+   :caption: Repositories, inputs, actions, outputs and revision adoption.
+   :alt: A folder represents a repository or checkout; a folded note a recipe; a tab configuration or a specification; a small rectangle a revision or pin; a rounded rectangle an action; and a parallelogram an artifact or storage. Solid arrows show steps or outputs, dashed open arrows inputs, dependencies or ownership, and dotted V-shaped arrows adoption of a revision.

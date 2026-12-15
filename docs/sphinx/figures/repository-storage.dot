@@ -19,4 +19,28 @@ digraph repository_storage {
   pipeline -> branch [label="branch writes"];
   pipeline -> main [label="default branch writes"];
   main -> pipeline [style=dashed, arrowhead=empty, label="branch reads mirror\nand available upstream"];
+
+  subgraph cluster_legend {
+    label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
+    node [fontsize=10, margin="0.06,0.03", height=0.25];
+    { rank=same;
+      legend_pad_left [shape=box, label="", fixedsize=true, width=3.87111, height=0.01, style=invis];
+      legend_shape_0 [shape=folder, label="Checkout", fillcolor="#e3edf7", style="filled"];
+      legend_shape_1 [shape=box, label="Action", fillcolor="#e1f2e8", style="rounded,filled"];
+      legend_shape_2 [shape=parallelogram, label="Storage", fillcolor="#dcf2f4", style="filled"];
+      legend_pad_right [shape=box, label="", fixedsize=true, width=0.27389, height=0.01, style=invis];
+    }
+    legend_pad_left -> legend_shape_0 -> legend_shape_1 -> legend_shape_2 -> legend_pad_right [minlen=0, style=invis];
+    { rank=same;
+      legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+    }
+    legend_edge_0_from -> legend_edge_0_to [minlen=2, style=dashed, arrowhead=empty, color="#475569", label="Read resource"];
+    legend_edge_1_from -> legend_edge_1_to [minlen=2, style=solid, arrowhead=normal, color="#475569", label="Write output"];
+    legend_edge_0_to -> legend_edge_1_from [minlen=1, style=invis];
+    legend_shape_1 -> legend_edge_0_to [style=invis];
+  }
+  branch -> legend_shape_1 [style=invis];
 }

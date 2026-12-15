@@ -18,4 +18,30 @@ digraph components {
   recipe -> uberenv [style=dashed, arrowhead=empty, label="recipe input"];
   machine -> uberenv [style=dashed, arrowhead=empty, label="machine input"];
   uberenv -> host [label="runs initconfig"];
+
+  subgraph cluster_legend {
+    label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
+    node [fontsize=10, margin="0.06,0.03", height=0.25];
+    { rank=same;
+      legend_pad_left [shape=box, label="", fixedsize=true, width=1.06056, height=0.01, style=invis];
+      legend_shape_0 [shape=folder, label="Repository", fillcolor="#e3edf7", style="filled"];
+      legend_shape_1 [shape=note, label="Recipe", fillcolor="#fff2cf", style="filled"];
+      legend_shape_2 [shape=tab, label="Config / spec", fillcolor="#eee8f5", style="filled"];
+      legend_shape_3 [shape=box, label="Action", fillcolor="#e1f2e8", style="rounded,filled"];
+      legend_shape_4 [shape=parallelogram, label="Generated file", fillcolor="#dcf2f4", style="filled"];
+      legend_pad_right [shape=box, label="", fixedsize=true, width=0.95986, height=0.01, style=invis];
+    }
+    legend_pad_left -> legend_shape_0 -> legend_shape_1 -> legend_shape_2 -> legend_shape_3 -> legend_shape_4 -> legend_pad_right [minlen=0, style=invis];
+    { rank=same;
+      legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_from [shape=point, label="", width=0.01, height=0.01, style=invis];
+      legend_edge_1_to [shape=point, label="", width=0.01, height=0.01, style=invis];
+    }
+    legend_edge_0_from -> legend_edge_0_to [minlen=2, style=dashed, arrowhead=empty, color="#475569", label="Input / ownership"];
+    legend_edge_1_from -> legend_edge_1_to [minlen=2, style=solid, arrowhead=normal, color="#475569", label="Generated output"];
+    legend_edge_0_to -> legend_edge_1_from [minlen=1, style=invis];
+    legend_shape_2 -> legend_edge_0_to [style=invis];
+  }
+  host -> legend_shape_2 [style=invis];
 }
