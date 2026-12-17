@@ -28,7 +28,7 @@ stacks supply CPU targets.
      - Setting or command
      - When
    * - Select a project build stack
-     - ``RADIUSS_SPACK_STACK=<name>``
+     - ``RAD_BAT_STACK=<name>``
      - Before rad-bat creates the environment
    * - Select features to test
      - Root spec: ``+mpi``, ``+rocm`` or ``+cuda`` as appropriate
@@ -54,7 +54,7 @@ On Dane, for example, set the stack before rad-bat creates the environment:
 
 .. code-block:: bash
 
-   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
+   export RAD_BAT_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
 
 The platform manifest loads the machine's ``stacks/<name>.yaml`` into the
 generated environment. Stack requirements select providers; machine settings
@@ -186,7 +186,7 @@ Use the existing ``dane`` definition to keep the group's roots inactive on
 other machines. Each root concretizes independently within its selected stack;
 roots may choose different dependency versions.
 
-For shared project jobs, set ``RADIUSS_SPACK_STACK`` in
+For shared project jobs, set ``RAD_BAT_STACK`` in
 ``gitlab/radiuss-jobs/<machine>.yml``. Review the corresponding feature and
 dependency variables and job names, which consuming projects may override.
 RSC environment roots and project jobs are maintained separately, so update

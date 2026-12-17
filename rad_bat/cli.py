@@ -94,10 +94,10 @@ def _truth(value: Optional[str]) -> bool:
     raise RadBatError("invalid boolean value: {}".format(value))
 
 
-def _ci_value(name: str, legacy: Optional[str] = None) -> Optional[str]:
+def _ci_value(name: str, alternative: Optional[str] = None) -> Optional[str]:
     value = os.environ.get(name)
-    if value is None and legacy:
-        value = os.environ.get(legacy)
+    if value is None and alternative:
+        value = os.environ.get(alternative)
     return value
 
 
@@ -105,10 +105,12 @@ def _is_set(value: Optional[str]) -> bool:
     return bool(value and value.strip())
 
 
-def _required_ci(name: str, legacy: Optional[str] = None) -> str:
-    value = _ci_value(name, legacy)
+def _required_ci(name: str, alternative: Optional[str] = None) -> str:
+    value = _ci_value(name, alternative)
     if not _is_set(value):
-        names = name if not legacy else "{} (or {})".format(name, legacy)
+        names = (
+            name if not alternative else "{} (or {})".format(name, alternative)
+        )
         raise RadBatError(
             "{} is required for environment-driven execution".format(names)
         )
@@ -146,7 +148,7 @@ def _select_environment_mode(
     if mode_is_set:
         raise RadBatError("RAD_BAT_MODE must be host-config or spack")
     raise RadBatError(
-        "cannot infer a mode: set RAD_BAT_SPEC (or SPEC), "
+        "cannot infer a mode: set RAD_BAT_SPEC (or RADIUSS_SPACK_SPEC), "
         "RAD_BAT_HOST_CONFIG (or HOST_CONFIG), or RAD_BAT_HOST_CONFIG_NAME"
     )
 
@@ -155,7 +157,7 @@ def _run_environment() -> None:
     explicit_mode = _ci_value("RAD_BAT_MODE")
     direct_host_config = _ci_value("RAD_BAT_HOST_CONFIG", "HOST_CONFIG")
     host_config_name = _ci_value("RAD_BAT_HOST_CONFIG_NAME")
-    spec = _ci_value("RAD_BAT_SPEC", "SPEC")
+    spec = _ci_value("RAD_BAT_SPEC", "RADIUSS_SPACK_SPEC")
     host_config_selector = (
         direct_host_config if _is_set(direct_host_config) else host_config_name
     )
@@ -194,7 +196,7 @@ def _run_environment() -> None:
     upstreams = [value for value in upstream_value.split(os.pathsep) if value]
     run_spack(
         config,
-        _required_ci("RAD_BAT_SPEC", "SPEC"),
+        _required_ci("RAD_BAT_SPEC", "RADIUSS_SPACK_SPEC"),
         _required_ci("RAD_BAT_WORK_DIR"),
         _ci_value("RAD_BAT_SPACK_ENV"),
         _required_ci("RAD_BAT_INSTALL_TREE"),

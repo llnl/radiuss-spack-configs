@@ -70,12 +70,20 @@ stack selected through ``RAD_BAT_STACK``. A stack fixes the C, C++, Fortran,
 and MPI providers throughout the dependency graph; the root spec continues to
 select project features such as ``+mpi``, ``+rocm``, or ``+cuda``.
 
-``rad-bat`` passes this value to the native RSC environment as
-``RADIUSS_SPACK_STACK``. The native name remains a compatibility fallback for
-shared jobs and direct Spack use. Maintained project CI jobs set the stack
-alongside their shared spec. For local dependency refresh, copy the stack and
-expanded spec from the CI reproducer or choose a stack file supported by the
-current machine. For example:
+CI jobs that provide a stack or spec use ``RAD_BAT_STACK`` and
+``RAD_BAT_SPEC``; a job using an independently maintained host-config may
+define only ``RAD_BAT_HOST_CONFIG_NAME``.
+
+.. note::
+
+   Rad-bat passes ``RAD_BAT_STACK`` to the native RSC environment as
+   ``RADIUSS_SPACK_STACK``. It also accepts ``RADIUSS_SPACK_STACK`` and
+   ``RADIUSS_SPACK_SPEC`` as inputs, letting developers retain the same values
+   when alternating between rad-bat and direct RSC use.
+
+For local dependency refresh, copy the stack and expanded spec from the CI
+reproducer or choose a stack file supported by the current machine. For
+example:
 
 .. code-block:: bash
 

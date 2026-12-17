@@ -51,8 +51,12 @@ the command as an argument array in ``.rad-bat.json``; see :doc:`rad_bat`.
 Each project maintains its driver and documents its options and required
 compute resources. It should exit on failure and require a filename if several
 host configurations are present. See :doc:`ci` for how shared jobs pass
-``RAD_BAT_SPEC`` and an optional maintained host-config selection. The legacy
-``SPEC`` spelling remains accepted for shared and older jobs.
+``RAD_BAT_SPEC`` and an optional maintained host-config selection.
+
+.. note::
+
+   Rad-bat also accepts the native ``RADIUSS_SPACK_SPEC`` spelling for
+   convenience when switching between rad-bat and direct RSC use.
 
 .. _debugging:
 

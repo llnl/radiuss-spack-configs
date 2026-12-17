@@ -188,7 +188,7 @@ class WorkflowTests(unittest.TestCase):
     def test_rad_bat_stack_maps_to_radiuss_spack_stack(self):
         environment = {
             "RAD_BAT_STACK": "rad-bat-stack",
-            "RADIUSS_SPACK_STACK": "legacy-stack",
+            "RADIUSS_SPACK_STACK": "native-stack",
             "SPACK_DISABLE_LOCAL_CONFIG": "1",
         }
 
@@ -197,7 +197,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(mapped["RAD_BAT_STACK"], "rad-bat-stack")
         self.assertEqual(mapped["RADIUSS_SPACK_STACK"], "rad-bat-stack")
         self.assertNotIn("SPACK_DISABLE_LOCAL_CONFIG", mapped)
-        self.assertEqual(environment["RADIUSS_SPACK_STACK"], "legacy-stack")
+        self.assertEqual(environment["RADIUSS_SPACK_STACK"], "native-stack")
 
     def test_radiuss_spack_stack_remains_a_fallback(self):
         mapped = _spack_process_environment(
@@ -508,7 +508,7 @@ class EnvironmentTests(unittest.TestCase):
             environment = {
                 "RAD_BAT_MODE": "",
                 "RAD_BAT_SOURCE_DIR": str(root),
-                "SPEC": "+tools",
+                "RADIUSS_SPACK_SPEC": "+tools",
                 "RAD_BAT_WORK_DIR": str(root / "work"),
                 "RAD_BAT_INSTALL_TREE": str(root / "install"),
             }
@@ -522,6 +522,24 @@ class EnvironmentTests(unittest.TestCase):
             )
             host_config.assert_not_called()
             spack.assert_called_once()
+
+    def test_rad_bat_spec_takes_precedence_over_radiuss_spack_spec(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_config(root)
+            environment = {
+                "RAD_BAT_SOURCE_DIR": str(root),
+                "RAD_BAT_SPEC": "+tools",
+                "RADIUSS_SPACK_SPEC": "+examples",
+                "RAD_BAT_WORK_DIR": str(root / "work"),
+                "RAD_BAT_INSTALL_TREE": str(root / "install"),
+            }
+            status, _, host_config, spack = self._run_with_mocked_workflows(
+                environment
+            )
+            self.assertEqual(status, 0)
+            host_config.assert_not_called()
+            self.assertEqual(spack.call_args.args[1], "+tools")
 
     def test_infers_host_config_from_host_config_only(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -550,7 +568,7 @@ class EnvironmentTests(unittest.TestCase):
             write_config(root)
             environment = {
                 "RAD_BAT_SOURCE_DIR": str(root),
-                "SPEC": "+tools",
+                "RADIUSS_SPACK_SPEC": "+tools",
                 "RAD_BAT_HOST_CONFIG_DIR": "host-configs",
                 "RAD_BAT_HOST_CONFIG_NAME": "job.cmake",
             }
@@ -573,7 +591,7 @@ class EnvironmentTests(unittest.TestCase):
             environment = {
                 "RAD_BAT_MODE": "spack",
                 "RAD_BAT_SOURCE_DIR": str(root),
-                "SPEC": "+tools",
+                "RADIUSS_SPACK_SPEC": "+tools",
                 "RAD_BAT_HOST_CONFIG_DIR": "host-configs",
                 "RAD_BAT_HOST_CONFIG_NAME": "job.cmake",
                 "RAD_BAT_WORK_DIR": str(root / "work"),

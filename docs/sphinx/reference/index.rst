@@ -75,7 +75,7 @@ File responsibilities
      - Root ``config.yaml``: common TOSS/Cray storage, concretizer and view settings;
        ``modules.yaml``: module generation settings
    * - ``gitlab/radiuss-jobs/<machine>.yml``
-     - Shared consumer jobs, ``RADIUSS_SPACK_STACK`` selection, project-variable
+     - Shared rad-bat jobs, ``RAD_BAT_STACK`` selection, project-variable
        spec hooks, and maintained host-configuration names
    * - Project ``.rad-bat.json``
      - Project command, package name, Spack and recipe pins, machine-environment

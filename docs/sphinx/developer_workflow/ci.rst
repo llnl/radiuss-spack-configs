@@ -35,19 +35,27 @@ Follow the integration instructions for the selected Shared CI component
 version, including its required stages and inputs. Older ``project/ref/file``
 template examples are not interchangeable with the component interface.
 
-The shared catalog retains the ``SPEC`` variable because it also serves legacy
-consumers; rad-bat accepts it as a compatibility fallback. Project-local
-rad-bat jobs should set ``RAD_BAT_SPEC`` and ``RAD_BAT_STACK``. Shared
-maintained jobs provide the native ``RADIUSS_SPACK_STACK`` compatibility
-input and ``RAD_BAT_HOST_CONFIG_NAME``. For example, the
-Dane GCC job uses ``PROJECT_DANE_VARIANTS`` and ``PROJECT_DANE_DEPS`` to let
-each project add applicable variants and dependencies. Set these in the
-project CI variables; do not impose a project-only option on all consumers.
+When rad-bat CI jobs provide a stack or spec, whether shared or project-local,
+they use ``RAD_BAT_STACK`` and ``RAD_BAT_SPEC``. A job may instead define only
+``RAD_BAT_HOST_CONFIG_NAME`` when the project maintains that host-config
+independently.
+
+.. note::
+
+   ``RADIUSS_SPACK_STACK`` and ``RADIUSS_SPACK_SPEC`` are the native spellings
+   for direct RSC use. Rad-bat also accepts them to make it easy to move between
+   the two interfaces.
+
+Shared RSC jobs compose ``RAD_BAT_SPEC`` from project-provided fragments. For
+example, the Dane GCC job uses ``PROJECT_DANE_VARIANTS`` and
+``PROJECT_DANE_DEPS`` so each consuming project can add applicable variants and
+dependencies. Set these fragments in the project CI variables; do not impose a
+project-only option on all consumers of a shared job.
 
 When updating a project to the stack-based TOSS/Cray configuration, ensure every
-custom or overridden rad-bat job selects ``RAD_BAT_STACK``. Shared jobs already
-set the compatible ``RADIUSS_SPACK_STACK`` input; an inline compiler constraint
-in ``RAD_BAT_SPEC`` or ``SPEC`` does not replace the stack. See
+custom or overridden job refreshed through Spack selects ``RAD_BAT_STACK``.
+Shared jobs use the same interface. An inline compiler constraint in
+``RAD_BAT_SPEC`` does not replace the stack. See
 :ref:`select-build-stack` for available machines and stack selection.
 
 Overrides and merged configuration
@@ -78,7 +86,7 @@ the workflow:
    :header-rows: 1
    :widths: 25 30 45
 
-   * - ``RAD_BAT_SPEC`` or ``SPEC``
+   * - ``RAD_BAT_SPEC`` or ``RADIUSS_SPACK_SPEC``
      - Host-config selector
      - Selected mode
    * - Set

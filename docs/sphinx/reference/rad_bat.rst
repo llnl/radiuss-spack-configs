@@ -144,13 +144,16 @@ Environment-driven execution
    * - ``RAD_BAT_WORK_DIR``
      - Disposable work. Required in Spack mode and optional in host-config
        mode, where the default is ``.rad-bat-work`` below the project root.
-   * - ``RAD_BAT_STACK`` or legacy ``RADIUSS_SPACK_STACK``
-     - Optional complete compiler/MPI/toolkit stack selection. The prefixed
+   * - ``RAD_BAT_STACK`` or ``RADIUSS_SPACK_STACK``
+     - Optional complete compiler/MPI/toolkit stack selection. The rad-bat
        value takes precedence and is passed to the native RSC environment as
-       ``RADIUSS_SPACK_STACK``.
-   * - ``RAD_BAT_SPEC`` or legacy ``SPEC``
-     - Project spec fragment used by Spack mode. New rad-bat integrations
-       should use ``RAD_BAT_SPEC``.
+       ``RADIUSS_SPACK_STACK``. CI jobs should use ``RAD_BAT_STACK``; the
+       alternative is convenient when moving between rad-bat and direct RSC
+       use.
+   * - ``RAD_BAT_SPEC`` or ``RADIUSS_SPACK_SPEC``
+     - Project spec fragment used by Spack mode. The rad-bat value takes
+       precedence. CI jobs should use ``RAD_BAT_SPEC``; the alternative is the
+       native RSC spelling.
    * - ``RAD_BAT_HOST_CONFIG`` or legacy ``HOST_CONFIG``
      - Direct host-configuration path.
    * - ``RAD_BAT_HOST_CONFIG_NAME``
@@ -176,7 +179,7 @@ Environment-driven execution
        accepted when the prefixed variable is absent.
    * - ``RAD_BAT_PROVENANCE_POLICY``
      - Host-config comparison policy: ``off`` (default), ``warn``, or
-       ``error``. The current ``RAD_BAT_SPEC`` is included when available.
+       ``error``. The resolved current spec is included when available.
 
 With ``RAD_BAT_MODE`` unset, a host-config selector takes precedence over a
 spec. A selector alone chooses host-config mode, a spec alone chooses Spack
