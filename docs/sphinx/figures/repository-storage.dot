@@ -1,18 +1,39 @@
 // SPDX-License-Identifier: MIT
 digraph repository_storage {
   rankdir=TB;
-  pipeline [label="Run selected environment\nMY_ENV_NAME", shape=box, style="rounded,filled", fillcolor="#e1f2e8"];
+  pipeline [
+    label=<Run selected environment<BR/><FONT POINT-SIZE="10"><I>MY_ENV_NAME</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#e1f2e8"
+  ];
   subgraph cluster_temporary {
     label="Temporary: /dev/shm";
     color="#8295a8";
-    checkout [label="spack/spack checkout\nper machine + pipeline", shape=folder, fillcolor="#e3edf7"];
-    cache [label="Job cache\nstage / test / misc\nper pipeline + job ID", shape=parallelogram, fillcolor="#dcf2f4"];
+    checkout [
+      label=<spack/spack checkout<BR/><FONT POINT-SIZE="10"><I>per machine + pipeline</I></FONT>>,
+      shape=folder,
+      fillcolor="#e3edf7"
+    ];
+    cache [
+      label=<Job cache<BR/><FONT POINT-SIZE="10"><I>stage / test / misc<BR/>per pipeline + job ID</I></FONT>>,
+      shape=parallelogram,
+      fillcolor="#dcf2f4"
+    ];
   }
   subgraph cluster_persistent {
     label="Persistent: SPACK_CI_STORAGE_ROOT / environment / machine / target";
     color="#8295a8";
-    main [label="main namespace\ninstall / buildcache", shape=parallelogram, fillcolor="#dcf2f4"];
-    branch [label="ref-<slug> namespace\ninstall / buildcache", shape=parallelogram, fillcolor="#dcf2f4"];
+    main [
+      label=<main namespace<BR/><FONT POINT-SIZE="10"><I>install / buildcache</I></FONT>>,
+      shape=parallelogram,
+      fillcolor="#dcf2f4"
+    ];
+    branch [
+      label=<ref-&lt;slug&gt; namespace<BR/><FONT POINT-SIZE="10"><I>install / buildcache</I></FONT>>,
+      shape=parallelogram,
+      fillcolor="#dcf2f4"
+    ];
   }
   checkout -> pipeline [style=dashed, arrowhead=empty, label="Spack version"];
   cache -> pipeline [style=dashed, arrowhead=empty, label="isolated work area"];
@@ -24,13 +45,11 @@ digraph repository_storage {
     label="Legend"; fontsize=10; color="#cbd5e1"; style=rounded;
     node [fontsize=10, margin="0.06,0.03", height=0.25];
     { rank=same;
-      legend_pad_left [shape=box, label="", fixedsize=true, width=3.87111, height=0.01, style=invis];
       legend_shape_0 [shape=folder, label="Checkout", fillcolor="#e3edf7", style="filled"];
       legend_shape_1 [shape=box, label="Action", fillcolor="#e1f2e8", style="rounded,filled"];
       legend_shape_2 [shape=parallelogram, label="Storage", fillcolor="#dcf2f4", style="filled"];
-      legend_pad_right [shape=box, label="", fixedsize=true, width=0.27389, height=0.01, style=invis];
     }
-    legend_pad_left -> legend_shape_0 -> legend_shape_1 -> legend_shape_2 -> legend_pad_right [minlen=0, style=invis];
+    legend_shape_0 -> legend_shape_1 -> legend_shape_2 [minlen=0, style=invis];
     { rank=same;
       legend_edge_0_from [shape=point, label="", width=0.01, height=0.01, style=invis];
       legend_edge_0_to [shape=point, label="", width=0.01, height=0.01, style=invis];
@@ -42,5 +61,6 @@ digraph repository_storage {
     legend_edge_0_to -> legend_edge_1_from [minlen=1, style=invis];
     legend_shape_1 -> legend_edge_0_to [style=invis];
   }
-  branch -> legend_shape_1 [style=invis];
+  main -> legend_shape_0 [style=invis];
+  branch -> legend_shape_2 [style=invis];
 }

@@ -28,8 +28,8 @@ stacks supply CPU targets.
      - Setting or command
      - When
    * - Select a project build stack
-     - ``RADIUSS_SPACK_STACK=<name>``
-     - Before Uberenv creates the environment
+     - ``RAD_BAT_STACK=<name>``
+     - Before rad-bat creates the environment
    * - Select features to test
      - Root spec: ``+mpi``, ``+rocm`` or ``+cuda`` as appropriate
      - In project jobs or RSC root definitions
@@ -50,11 +50,11 @@ selects one stack for its environment and does not run this audit automatically.
 Select a stack for project CI
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-On Dane, for example, set the stack before Uberenv creates the environment:
+On Dane, for example, set the stack before rad-bat creates the environment:
 
 .. code-block:: bash
 
-   export RADIUSS_SPACK_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
+   export RAD_BAT_STACK=gcc-13.3.1-mvapich2-2.3.7.gcc_13
 
 The platform manifest loads the machine's ``stacks/<name>.yaml`` into the
 generated environment. Stack requirements select providers; machine settings
@@ -74,9 +74,10 @@ RSC CI and maintained TOSS/Cray project jobs select one; the Spack configuration
 does not itself reject an absent selection.
 
 For another LC machine, :ref:`add a validated machine stack <edit-build-stack>`
-or supply a custom environment through Uberenv's ``--spack-env-file`` option.
-A custom environment may include the platform ``packages.yaml`` and its own
-machine configuration, with an RSC stack whose installations match the machine.
+or select a custom environment with ``spack.environment`` in the project's
+``.rad-bat.json``. A custom environment may include the platform
+``packages.yaml`` and its own machine configuration, with an RSC stack whose
+installations match the machine.
 Compiler and MPI installations, runtime settings and GPU targets must match
 that machine.
 
@@ -185,7 +186,7 @@ Use the existing ``dane`` definition to keep the group's roots inactive on
 other machines. Each root concretizes independently within its selected stack;
 roots may choose different dependency versions.
 
-For shared project jobs, set ``RADIUSS_SPACK_STACK`` in
+For shared project jobs, set ``RAD_BAT_STACK`` in
 ``gitlab/radiuss-jobs/<machine>.yml``. Review the corresponding feature and
 dependency variables and job names, which consuming projects may override.
 RSC environment roots and project jobs are maintained separately, so update
@@ -288,6 +289,8 @@ inside a consuming project, use :ref:`local-recipe-overrides`.
 
 * :doc:`../ci_implementation/index`: run validation environments and inspect
   their pipelines.
+* :doc:`rad_bat`: understand the native-Spack driver boundary, persistent
+  consumer storage, and scheduler descriptor handling.
 * :doc:`track_spack_packages`: review upstream recipe updates and validate the
   proposed revision.
 * :doc:`baselines`: publish a tested baseline and record its revisions and results.

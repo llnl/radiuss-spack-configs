@@ -1,19 +1,51 @@
 // SPDX-License-Identifier: MIT
 digraph release_coordination {
   rankdir=TB;
-
-  // Fill colors identify the repository; shapes retain their usual meaning.
-  agree [label="Agree on participants, versions, owners\nand completion date", shape=box, style="rounded,filled", fillcolor="#f1f5f9"];
-  prepare [label="Prepare one upstream recipe PR\nfuture behavior + older-release compatibility", shape=box, style="rounded,filled", fillcolor="#fff2cf"];
-  validate_project [label="Validate candidate commits\nproject feature / release-staging branches", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
-  validate_rsc [label="Validate candidate commits\nshared configurations and RSC CI", shape=box, style="rounded,filled", fillcolor="#eee8f5"];
+  agree [
+    label=<Agree on release scope<BR/><FONT POINT-SIZE="10"><I>participants, versions, owners, and completion date</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#f1f5f9"
+  ];
+  prepare [
+    label=<Prepare one upstream recipe PR<BR/><FONT POINT-SIZE="10"><I>future behavior + older-release compatibility</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#fff2cf"
+  ];
+  validate_project [
+    label=<Validate candidate commits<BR/><FONT POINT-SIZE="10"><I>project feature / release-staging branches</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#e3edf7"
+  ];
+  validate_rsc [
+    label=<Validate candidate commits<BR/><FONT POINT-SIZE="10"><I>shared configurations and RSC CI</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#eee8f5"
+  ];
   merge [label="Merge recipes upstream", shape=box, style="rounded,filled", fillcolor="#fff2cf"];
   pin [label="actual merged recipe revision", shape=box, fontsize=10, margin="0.08,0.04", fillcolor="#fff2cf"];
-  converge [label="Use the same recipe revision\nbefore releases begin", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
+  converge [
+    label=<Use the same recipe revision<BR/><FONT POINT-SIZE="10"><I>before releases begin</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#e3edf7"
+  ];
   publish [label="Publish source releases", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
-  metadata [label="Add final recipe version metadata", shape=box, style="rounded,filled", fillcolor="#fff2cf"];
-  close [label="Close the release round\nupdate development recipe revisions", shape=box, style="rounded,filled", fillcolor="#e3edf7"];
-
+  metadata [
+    label=<Add final recipe version metadata<BR/><FONT POINT-SIZE="10"><I>after source identity is final</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#fff2cf"
+  ];
+  close [
+    label=<Close the release round<BR/><FONT POINT-SIZE="10"><I>update development recipe revisions</I></FONT>>,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#e3edf7"
+  ];
   agree -> prepare;
   prepare -> { validate_project; validate_rsc; };
   { rank=same; validate_project; validate_rsc; }

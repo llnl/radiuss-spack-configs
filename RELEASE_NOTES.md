@@ -14,6 +14,11 @@
   - Share common environment settings at the repository root and ROCm stack definitions
     across Tioga and Tuolumne. Add the installed Tioga rocprofiler SDK 7.2.1 external.
 
+  ## CI
+  - Standardize shared rad-bat jobs on `RAD_BAT_STACK` and `RAD_BAT_SPEC`.
+    Rad-bat also accepts the native RSC alternatives `RADIUSS_SPACK_STACK` and
+    `RADIUSS_SPACK_SPEC` for convenient direct use.
+
   ## Others
   - Remove `utilities/add_rocm_version.py`; add ROCm versions through complete stack definitions.
 
