@@ -24,6 +24,7 @@ from rad_bat.runner import expand_command, run_command, scheduler_pass_fds
 from rad_bat.workflows import (
     _git_checkout,
     _project_spec,
+    _render_machine_environment,
     _reset_environment,
     _spack_process_environment,
     run_spack,
@@ -300,6 +301,27 @@ class WorkflowTests(unittest.TestCase):
             self.assertTrue(
                 (destination / "dane" / "stacks" / "gcc.yaml").is_file()
             )
+
+    def test_machine_environment_preserves_configured_symlink_entry_point(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_config(root)
+            shared = root / "shared"
+            shared.mkdir()
+            (shared / "spack.yaml").write_text("spack: {}\n", encoding="utf-8")
+            platform = root / "machine" / "test-system"
+            platform.mkdir(parents=True)
+            (platform / "spack.yaml").symlink_to(shared / "spack.yaml")
+
+            config = load_project_config(root)
+            with mock.patch.dict(os.environ, {"SYS_TYPE": "test-system"}):
+                entry_point = _render_machine_environment(config)
+
+            self.assertEqual(
+                entry_point,
+                config.root / "machine" / "test-system" / "spack.yaml",
+            )
+            self.assertTrue(entry_point.is_symlink())
 
     def test_host_config_mode_only_runs_project_command(self):
         with tempfile.TemporaryDirectory() as temporary:

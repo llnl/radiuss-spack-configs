@@ -179,7 +179,13 @@ def _render_machine_environment(config: ProjectConfig) -> Path:
         value = value.replace("{sys_type}", sys_type)
     if "{" in value or "}" in value:
         raise RadBatError("unsupported placeholder in spack.environment: {}".format(value))
-    path = _resolve_from_root(config.root, value)
+    # Keep the configured entry-point path rather than resolving its final
+    # symlink.  RSC platform environments intentionally expose spack.yaml as a
+    # symlink: its containing directory carries the matching machine and stack
+    # catalogs that must be copied with it.
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = config.root / path
     if not path.is_file():
         raise RadBatError("Spack machine environment does not exist: {}".format(path))
     return path
